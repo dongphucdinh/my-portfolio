@@ -8,10 +8,13 @@ window.DINHSTORE_CONFIG = {
   // Nhớ bật: Authentication -> Sign-in method -> Google
   // Và thêm domain "dongphucdinh.name.vn" vào Authentication -> Settings -> Authorized domains
   firebase: {
-    apiKey: "YOUR_FIREBASE_API_KEY",
-    authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-    projectId: "YOUR_PROJECT_ID",
-    appId: "YOUR_FIREBASE_APP_ID",
+    apiKey: "AIzaSyADKuYWsTD5y1RPa3Da_pWlYZniK5dFSxE",
+    authDomain: "dinh-store.firebaseapp.com",
+    projectId: "dinh-store",
+    storageBucket: "dinh-store.firebasestorage.app",
+    messagingSenderId: "775326678291",
+    appId: "1:775326678291:web:27feb07f40e7cbbc3b2ee6",
+    measurementId: "G-773H7D5H0L",
   },
 
   // Thông tin nhận chuyển khoản VietQR (https://vietqr.io)
