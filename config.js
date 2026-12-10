@@ -22,9 +22,9 @@ window.DINHSTORE_CONFIG = {
   vietqr: {
     bankId: "MB",
     bankName: "MB Bank (Ngân hàng Quân Đội)",
-    accountNo: "0901234567",
+    accountNo: "00080062006",
     accountName: "DINH PHUC DONG",
     template: "compact2",
-    isDemoPlaceholder: true, // Đổi thành false sau khi bạn điền số tài khoản thật
+    isDemoPlaceholder: false,
   },
 };
