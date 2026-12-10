@@ -12,8 +12,8 @@
 </head>
 <body>
   <!-- Top Announcement Bar -->
-  <div class="announcement-bar">
-    <span>Miễn phí vận chuyển cho đơn từ <strong>500.000đ</strong> · Nhập mã <strong>GIAM10</strong> giảm 10%</span>
+  <div class="announcement-bar" id="announcementBar">
+    <span id="announcementText">Miễn phí vận chuyển cho đơn từ <strong>500.000đ</strong> · Nhập mã <strong>GIAM10</strong> giảm 10%</span>
   </div>
 
   <!-- Header -->
@@ -210,8 +210,12 @@
         <span>Tạm tính</span>
         <span id="cartSubtotal">0đ</span>
       </div>
+      <div class="summary-line hidden" id="storePromoRow">
+        <span id="storePromoLabelText">Ưu đãi toàn shop</span>
+        <span class="text-discount" id="cartStoreDiscount">-0đ</span>
+      </div>
       <div class="summary-line hidden" id="discountRow">
-        <span>Giảm giá (<span id="discountCodeLabel"></span>)</span>
+        <span>Mã giảm giá (<span id="discountCodeLabel"></span>)</span>
         <span class="text-discount" id="cartDiscount">-0đ</span>
       </div>
       <div class="summary-line">
@@ -461,7 +465,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-  <script src="config.js?v=20261210b"></script>
-  <script src="app.js?v=20261210b"></script>
+  <script src="config.js?v=20261210c"></script>
+  <script src="app.js?v=20261210c"></script>
 </body>
 </html>

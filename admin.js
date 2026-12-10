@@ -16,9 +16,11 @@
   let auth = null;
   let db = null;
   let unsubscribeOrders = null;
+  let unsubscribeCoupons = null;
 
   const state = {
     orders: [],
+    coupons: [],
     filterStatus: "all",
     search: "",
   };
@@ -214,9 +216,110 @@
         console.error("Firestore listen error:", err);
         alertEl.innerHTML = `<strong>Chưa đọc được dữ liệu Firestore:</strong> ${escapeHTML(
           err.message
-        )}. Hãy đảm bảo bạn đã tạo Firestore Database và dán Firestore Rules cho phép email admin đọc/ghi collection <code>orders</code>.`;
+        )}. Hãy đảm bảo bạn đã tạo Firestore Database và dán Firestore Rules mới nhất.`;
         alertEl.classList.remove("hidden");
         $("adminOrdersList").innerHTML = "";
+      }
+    );
+  }
+
+  // ====== PROMO SETTINGS & COUPONS ======
+  async function loadStoreSettings() {
+    try {
+      const doc = await db.collection("settings").doc("store").get();
+      const data = doc.exists ? doc.data() : {};
+      $("setAnnouncement").value =
+        data.announcementText ??
+        "Miễn phí vận chuyển cho đơn từ 500.000đ · Nhập mã GIAM10 giảm 10%";
+      $("setShowAnnouncement").checked = data.showAnnouncement !== false;
+      $("setFreeShipMin").value = data.freeShipMin ?? 500000;
+      $("setShippingFee").value = data.shippingFee ?? 30000;
+      $("setStoreDiscount").value = data.storeDiscountPercent ?? 0;
+      $("setPromoLabel").value = data.storePromoLabel || "";
+    } catch (err) {
+      console.warn("Load store settings warning:", err);
+    }
+  }
+
+  function renderCoupons() {
+    const listEl = $("adminCouponsList");
+    if (state.coupons.length === 0) {
+      listEl.innerHTML = `
+        <div class="empty-state" style="padding:28px 16px;">
+          <p>Chưa có mã giảm giá nào trên hệ thống.</p>
+          <button type="button" class="btn btn-outline btn-sm" id="seedGiam10Btn">+ Tạo nhanh mã mẫu GIAM10 (-10%)</button>
+        </div>
+      `;
+      $("seedGiam10Btn")?.addEventListener("click", async () => {
+        try {
+          await db.collection("coupons").doc("GIAM10").set({
+            code: "GIAM10",
+            type: "percent",
+            value: 10,
+            minOrder: 0,
+            maxDiscount: 0,
+            expiresAt: "",
+            active: true,
+            createdAtMs: Date.now(),
+          });
+          showToast("Đã tạo mã mẫu GIAM10!");
+        } catch (err) {
+          showToast("Lỗi tạo mã: " + err.message);
+        }
+      });
+      return;
+    }
+
+    listEl.innerHTML = state.coupons
+      .map((c) => {
+        const discountText =
+          c.type === "fixed"
+            ? `Giảm ${formatVND(c.value)}`
+            : `Giảm ${c.value}%${c.maxDiscount > 0 ? ` (tối đa ${formatVND(c.maxDiscount)})` : ""}`;
+        const minText = c.minOrder > 0 ? ` · Đơn từ ${formatVND(c.minOrder)}` : "";
+        const expText = c.expiresAt ? ` · HSD: ${escapeHTML(c.expiresAt)}` : "";
+
+        return `
+        <div class="coupon-card">
+          <div>
+            <span class="coupon-code-badge">${escapeHTML(c.code)}</span>
+            <span class="status-pill ${c.active ? "ok" : "cancel"}" style="margin-left:8px;">
+              ${c.active ? "Đang bật" : "Đã tắt"}
+            </span>
+            <div class="coupon-meta">${discountText}${minText}${expText}</div>
+          </div>
+          <div class="coupon-actions">
+            <button type="button" class="btn btn-outline btn-sm" data-toggle-coupon="${escapeHTML(
+              c.code
+            )}" data-next-active="${c.active ? "false" : "true"}">
+              ${c.active ? "Tắt" : "Bật"}
+            </button>
+            <button type="button" class="btn btn-outline btn-sm" data-delete-coupon="${escapeHTML(
+              c.code
+            )}" style="color:var(--danger);">
+              Xóa
+            </button>
+          </div>
+        </div>
+      `;
+      })
+      .join("");
+  }
+
+  function startListeningCoupons() {
+    if (unsubscribeCoupons) unsubscribeCoupons();
+    unsubscribeCoupons = db.collection("coupons").onSnapshot(
+      (snapshot) => {
+        state.coupons = snapshot.docs
+          .map((doc) => ({ code: doc.id, ...doc.data() }))
+          .sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+        renderCoupons();
+      },
+      (err) => {
+        console.warn("Coupons listen error:", err);
+        $("adminCouponsList").innerHTML = `<div class="admin-alert">Chưa đọc được collection <code>coupons</code>: ${escapeHTML(
+          err.message
+        )}. Hãy cập nhật Firestore Rules mới nhất.</div>`;
       }
     );
   }
@@ -237,6 +340,7 @@
     auth.onAuthStateChanged((user) => {
       if (!user) {
         if (unsubscribeOrders) unsubscribeOrders();
+        if (unsubscribeCoupons) unsubscribeCoupons();
         $("adminGate").classList.remove("hidden");
         $("adminDashboard").classList.add("hidden");
         $("adminUserBox").classList.add("hidden");
@@ -258,6 +362,110 @@
       $("adminDashboard").classList.remove("hidden");
       $("adminUserBox").classList.remove("hidden");
       startListeningOrders();
+      loadStoreSettings();
+      startListeningCoupons();
+    });
+
+    // Admin Tabs
+    document.querySelectorAll("[data-admin-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const tab = btn.dataset.adminTab;
+        document.querySelectorAll("[data-admin-tab]").forEach((b) => {
+          b.classList.toggle("active", b.dataset.adminTab === tab);
+        });
+        $("tabOrders").classList.toggle("hidden", tab !== "orders");
+        $("tabPromos").classList.toggle("hidden", tab !== "promos");
+      });
+    });
+
+    // Save Store Settings
+    $("storeSettingsForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const payload = {
+        announcementText: $("setAnnouncement").value.trim(),
+        showAnnouncement: $("setShowAnnouncement").checked,
+        freeShipMin: Math.max(0, Number($("setFreeShipMin").value) || 0),
+        shippingFee: Math.max(0, Number($("setShippingFee").value) || 0),
+        storeDiscountPercent: Math.min(90, Math.max(0, Number($("setStoreDiscount").value) || 0)),
+        storePromoLabel: $("setPromoLabel").value.trim(),
+        updatedAtMs: Date.now(),
+      };
+      try {
+        await db.collection("settings").doc("store").set(payload, { merge: true });
+        showToast("Đã lưu cài đặt ưu đãi toàn shop!");
+      } catch (err) {
+        showToast("Lỗi lưu cài đặt: " + err.message);
+      }
+    });
+
+    // Create / Update Coupon
+    $("couponForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const code = $("couponCode").value.trim().toUpperCase().replace(/\s+/g, "");
+      const type = $("couponType").value;
+      const value = Number($("couponValue").value);
+      const minOrder = Math.max(0, Number($("couponMinOrder").value) || 0);
+      const maxDiscount = Math.max(0, Number($("couponMaxDiscount").value) || 0);
+      const expiresAt = $("couponExpires").value || "";
+
+      if (!code || code.length < 2) {
+        showToast("Mã giảm giá cần ít nhất 2 ký tự.");
+        return;
+      }
+      if (type === "percent" && (value < 1 || value > 95)) {
+        showToast("Phần trăm giảm phải từ 1% đến 95%.");
+        return;
+      }
+      if (value <= 0) {
+        showToast("Giá trị giảm phải lớn hơn 0.");
+        return;
+      }
+
+      try {
+        await db.collection("coupons").doc(code).set({
+          code,
+          type,
+          value,
+          minOrder,
+          maxDiscount: type === "percent" ? maxDiscount : 0,
+          expiresAt,
+          active: true,
+          createdAtMs: Date.now(),
+        });
+        $("couponForm").reset();
+        $("couponMinOrder").value = "0";
+        $("couponMaxDiscount").value = "0";
+        showToast(`Đã lưu mã giảm giá "${code}"!`);
+      } catch (err) {
+        showToast("Lỗi tạo mã giảm giá: " + err.message);
+      }
+    });
+
+    // Toggle / Delete Coupon
+    $("adminCouponsList").addEventListener("click", async (e) => {
+      const toggleBtn = e.target.closest("[data-toggle-coupon]");
+      if (toggleBtn) {
+        const code = toggleBtn.dataset.toggleCoupon;
+        const nextActive = toggleBtn.dataset.nextActive === "true";
+        try {
+          await db.collection("coupons").doc(code).update({ active: nextActive });
+          showToast(`Đã ${nextActive ? "bật" : "tắt"} mã ${code}.`);
+        } catch (err) {
+          showToast("Lỗi cập nhật mã: " + err.message);
+        }
+        return;
+      }
+      const delBtn = e.target.closest("[data-delete-coupon]");
+      if (delBtn) {
+        const code = delBtn.dataset.deleteCoupon;
+        if (!confirm(`Bạn có chắc muốn xóa mã giảm giá "${code}"?`)) return;
+        try {
+          await db.collection("coupons").doc(code).delete();
+          showToast(`Đã xóa mã ${code}.`);
+        } catch (err) {
+          showToast("Lỗi xóa mã: " + err.message);
+        }
+      }
     });
 
     $("adminGoogleLoginBtn").addEventListener("click", async () => {

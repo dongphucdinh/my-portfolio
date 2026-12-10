@@ -199,6 +199,26 @@
     search: "",
     sort: "featured",
     promoCode: null,
+    appliedCoupon: null,
+    storeSettings: {
+      announcementText: "Miễn phí vận chuyển cho đơn từ 500.000đ · Nhập mã GIAM10 giảm 10%",
+      showAnnouncement: true,
+      freeShipMin: 500000,
+      shippingFee: 30000,
+      storeDiscountPercent: 0,
+      storePromoLabel: "",
+    },
+    couponsMap: {
+      GIAM10: {
+        code: "GIAM10",
+        type: "percent",
+        value: 10,
+        minOrder: 0,
+        maxDiscount: 0,
+        expiresAt: "",
+        active: true,
+      },
+    },
     cart: [],
     user: null,
     pendingCheckoutAfterLogin: false,
@@ -208,6 +228,54 @@
     modalSize: "",
     modalQty: 1,
   };
+
+  // ====== LOAD STORE PROMOS & COUPONS FROM FIRESTORE ======
+  function applyStoreAnnouncement() {
+    const bar = $("announcementBar");
+    const txt = $("announcementText");
+    if (!bar || !txt) return;
+    if (state.storeSettings.showAnnouncement === false || !state.storeSettings.announcementText) {
+      bar.classList.add("hidden");
+    } else {
+      bar.classList.remove("hidden");
+      txt.textContent = state.storeSettings.announcementText;
+    }
+  }
+
+  async function loadStorePromosFromCloud() {
+    if (!firebaseDb) return;
+    try {
+      const settingsDoc = await firebaseDb.collection("settings").doc("store").get();
+      if (settingsDoc.exists) {
+        state.storeSettings = { ...state.storeSettings, ...settingsDoc.data() };
+        applyStoreAnnouncement();
+        renderCart();
+      }
+    } catch (err) {
+      console.warn("Load store settings warning:", err);
+    }
+
+    try {
+      const couponsSnap = await firebaseDb.collection("coupons").get();
+      if (!couponsSnap.empty) {
+        const map = {};
+        couponsSnap.docs.forEach((doc) => {
+          map[doc.id.toUpperCase()] = { code: doc.id.toUpperCase(), ...doc.data() };
+        });
+        state.couponsMap = map;
+        if (state.promoCode) {
+          state.appliedCoupon = state.couponsMap[state.promoCode] || null;
+          if (!state.appliedCoupon || !state.appliedCoupon.active) {
+            state.promoCode = null;
+            state.appliedCoupon = null;
+          }
+          renderCart();
+        }
+      }
+    } catch (err) {
+      console.warn("Load coupons warning:", err);
+    }
+  }
 
   // ====== FIREBASE GOOGLE AUTH ======
   function isFirebaseConfigured() {
@@ -576,14 +644,36 @@
   }
 
   // ====== CART LOGIC ======
+  function computeCouponDiscount(coupon, baseAmount) {
+    if (!coupon || !coupon.active || baseAmount <= 0) return 0;
+    if (coupon.minOrder > 0 && baseAmount < coupon.minOrder) return 0;
+    if (coupon.expiresAt) {
+      const today = new Date().toISOString().slice(0, 10);
+      if (today > coupon.expiresAt) return 0;
+    }
+    if (coupon.type === "fixed") {
+      return Math.min(baseAmount, Math.max(0, Number(coupon.value) || 0));
+    }
+    let disc = Math.round(baseAmount * ((Number(coupon.value) || 0) / 100));
+    if (coupon.maxDiscount > 0) {
+      disc = Math.min(disc, coupon.maxDiscount);
+    }
+    return Math.min(baseAmount, disc);
+  }
+
   function getCartTotals() {
     const subtotal = state.cart.reduce((sum, item) => sum + item.price * item.qty, 0);
-    const discount = state.promoCode === "GIAM10" ? Math.round(subtotal * 0.1) : 0;
-    const afterDiscount = Math.max(0, subtotal - discount);
-    const shipping = afterDiscount === 0 || afterDiscount >= 500000 ? 0 : 30000;
+    const storePct = Math.max(0, Number(state.storeSettings.storeDiscountPercent) || 0);
+    const storeDiscount = storePct > 0 ? Math.round(subtotal * (storePct / 100)) : 0;
+    const afterStorePromo = Math.max(0, subtotal - storeDiscount);
+    const couponDiscount = computeCouponDiscount(state.appliedCoupon, afterStorePromo);
+    const afterDiscount = Math.max(0, afterStorePromo - couponDiscount);
+    const freeShipMin = Math.max(0, Number(state.storeSettings.freeShipMin ?? 500000));
+    const shippingFee = Math.max(0, Number(state.storeSettings.shippingFee ?? 30000));
+    const shipping = afterDiscount === 0 || afterDiscount >= freeShipMin ? 0 : shippingFee;
     const total = afterDiscount + shipping;
     const count = state.cart.reduce((sum, item) => sum + item.qty, 0);
-    return { subtotal, discount, shipping, total, count };
+    return { subtotal, storeDiscount, storePct, discount: couponDiscount, shipping, total, count };
   }
 
   function addToCart(product, color, size, qty = 1) {
@@ -626,7 +716,7 @@
   }
 
   function renderCart() {
-    const { subtotal, discount, shipping, total, count } = getCartTotals();
+    const { subtotal, storeDiscount, storePct, discount, shipping, total, count } = getCartTotals();
     $("cartBadge").textContent = count;
     $("drawerCartCount").textContent = count;
 
@@ -673,8 +763,22 @@
     $("cartShipping").textContent = shipping === 0 ? "Miễn phí" : formatVND(shipping);
     $("cartTotal").textContent = formatVND(total);
 
+    const storePromoRow = $("storePromoRow");
+    if (storePromoRow) {
+      if (storeDiscount > 0) {
+        storePromoRow.classList.remove("hidden");
+        const label = state.storeSettings.storePromoLabel
+          ? `${state.storeSettings.storePromoLabel} (-${storePct}%)`
+          : `Ưu đãi toàn shop (-${storePct}%)`;
+        $("storePromoLabelText").textContent = label;
+        $("cartStoreDiscount").textContent = `-${formatVND(storeDiscount)}`;
+      } else {
+        storePromoRow.classList.add("hidden");
+      }
+    }
+
     const discountRow = $("discountRow");
-    if (discount > 0) {
+    if (discount > 0 && state.promoCode) {
       discountRow.classList.remove("hidden");
       $("discountCodeLabel").textContent = state.promoCode;
       $("cartDiscount").textContent = `-${formatVND(discount)}`;
@@ -1092,15 +1196,48 @@
 
     $("applyPromoBtn").addEventListener("click", () => {
       const code = $("promoInput").value.trim().toUpperCase();
-      if (code === "GIAM10") {
-        state.promoCode = "GIAM10";
-        renderCart();
-        showToast("Áp dụng mã GIAM10 thành công (-10%)!");
-      } else {
+      if (!code) {
         state.promoCode = null;
+        state.appliedCoupon = null;
         renderCart();
-        showToast("Mã giảm giá không hợp lệ. Hãy thử: GIAM10");
+        return;
       }
+
+      const coupon = state.couponsMap[code];
+      if (!coupon || !coupon.active) {
+        state.promoCode = null;
+        state.appliedCoupon = null;
+        renderCart();
+        showToast(`Mã "${code}" không tồn tại hoặc đã bị tắt.`);
+        return;
+      }
+
+      if (coupon.expiresAt) {
+        const today = new Date().toISOString().slice(0, 10);
+        if (today > coupon.expiresAt) {
+          state.promoCode = null;
+          state.appliedCoupon = null;
+          renderCart();
+          showToast(`Mã "${code}" đã hết hạn sử dụng (${coupon.expiresAt}).`);
+          return;
+        }
+      }
+
+      const { subtotal, storeDiscount } = getCartTotals();
+      const baseAmount = Math.max(0, subtotal - storeDiscount);
+      if (coupon.minOrder > 0 && baseAmount < coupon.minOrder) {
+        state.promoCode = null;
+        state.appliedCoupon = null;
+        renderCart();
+        showToast(`Đơn tối thiểu ${formatVND(coupon.minOrder)} mới dùng được mã "${code}".`);
+        return;
+      }
+
+      state.promoCode = code;
+      state.appliedCoupon = coupon;
+      renderCart();
+      const desc = coupon.type === "fixed" ? `-${formatVND(coupon.value)}` : `-${coupon.value}%`;
+      showToast(`Áp dụng mã ${code} thành công (${desc})!`);
     });
 
     $("checkoutBtn").addEventListener("click", openCheckoutModal);
@@ -1276,6 +1413,7 @@
 
       state.cart = [];
       state.promoCode = null;
+      state.appliedCoupon = null;
       saveCart();
       renderCart();
       $("checkoutForm").reset();
@@ -1295,6 +1433,7 @@
     getUsers(); // ensure demo account exists
     loadSession();
     initFirebaseAuth();
+    loadStorePromosFromCloud();
     loadCart();
     renderAuthArea();
     renderProducts();
