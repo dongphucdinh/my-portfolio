@@ -416,16 +416,7 @@
     try {
       const raw = localStorage.getItem(STORAGE_KEYS.USERS);
       const users = raw ? JSON.parse(raw) : [];
-      if (!users.some((u) => u.email === "demo@dongphucdinh.name.vn")) {
-        users.push({
-          id: "u-demo",
-          name: "Khách Hàng Demo",
-          email: "demo@dongphucdinh.name.vn",
-          password: btoa("123456"),
-        });
-        localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
-      }
-      return users;
+      return users.filter((u) => u.email !== "demo@dongphucdinh.name.vn");
     } catch {
       return [];
     }
@@ -1359,12 +1350,6 @@
     // Auth Tabs
     document.querySelectorAll(".auth-tab").forEach((tabBtn) => {
       tabBtn.addEventListener("click", () => switchAuthTab(tabBtn.dataset.authTab));
-    });
-
-    // Demo fill
-    $("fillDemoBtn").addEventListener("click", () => {
-      $("loginEmail").value = "demo@dongphucdinh.name.vn";
-      $("loginPassword").value = "123456";
     });
 
     // Login Submit
