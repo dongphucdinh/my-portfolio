@@ -193,6 +193,7 @@
   const APP_CONFIG = window.DINHSTORE_CONFIG || {};
   let firebaseAuth = null;
   let firebaseDb = null;
+  let unsubscribeQrOrder = null;
 
   const state = {
     category: "all",
@@ -788,7 +789,15 @@
   }
 
   // ====== OVERLAYS / MODALS ======
+  function stopQrOrderListener() {
+    if (unsubscribeQrOrder) {
+      unsubscribeQrOrder();
+      unsubscribeQrOrder = null;
+    }
+  }
+
   function closeAllOverlays() {
+    stopQrOrderListener();
     $("backdrop").classList.add("hidden");
     $("cartDrawer").classList.add("hidden");
     $("productModal").classList.add("hidden");
@@ -933,6 +942,21 @@
     };
   }
 
+  function showVietqrPaidUI(orderId) {
+    $("vietqrStatusBar").classList.add("hidden");
+    $("vietqrActions").classList.add("hidden");
+    $("vietqrPaidBox").classList.remove("hidden");
+    $("vietqrPaidDesc").textContent = `Đơn hàng #${orderId} đã được hệ thống tự động xác nhận thanh toán!`;
+
+    const orders = getOrders();
+    const target = orders.find((o) => o.id === orderId);
+    if (target) {
+      target.status = "Đã thanh toán";
+      saveOrders(orders);
+    }
+    showToast(`Thanh toán thành công cho đơn #${orderId}!`);
+  }
+
   function openVietQRModal(order) {
     state.activeQrOrderId = order.id;
     const { url, cfg, transferContent } = buildVietQRUrl(order);
@@ -952,10 +976,36 @@
       demoNote.classList.add("hidden");
     }
 
+    $("vietqrStatusBar").classList.remove("hidden");
+    $("vietqrActions").classList.remove("hidden");
+    $("vietqrPaidBox").classList.add("hidden");
+    $("vietqrStatusText").textContent =
+      "Đang tự động kiểm tra giao dịch... (tự xác nhận sau 2–5 giây khi nhận tiền)";
+
     closeAllOverlays();
     $("backdrop").classList.remove("hidden");
     $("vietqrModal").classList.remove("hidden");
     document.body.style.overflow = "hidden";
+
+    // Realtime listener on Firestore order status for automatic SePay confirmation
+    if (firebaseDb && firebaseAuth?.currentUser) {
+      unsubscribeQrOrder = firebaseDb
+        .collection("orders")
+        .doc(order.id)
+        .onSnapshot(
+          (doc) => {
+            if (!doc.exists) return;
+            const data = doc.data();
+            if (data.status === "Đã thanh toán" || data.status === "Hoàn thành") {
+              stopQrOrderListener();
+              showVietqrPaidUI(order.id);
+            }
+          },
+          (err) => {
+            console.warn("QR realtime listener warning:", err);
+          }
+        );
+    }
   }
 
   function copyText(text, label) {
@@ -1268,6 +1318,10 @@
 
     $("vietqrLaterBtn").addEventListener("click", () => {
       showToast("Đơn hàng đã được lưu. Bạn có thể mở lại mã QR trong mục Đơn hàng của tôi.");
+      openOrdersModal();
+    });
+
+    $("vietqrDoneBtn").addEventListener("click", () => {
       openOrdersModal();
     });
 

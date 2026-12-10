@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=20261210b" />
+  <link rel="stylesheet" href="style.css?v=20261210d" />
 </head>
 <body>
   <!-- Top Announcement Bar -->
@@ -451,9 +451,21 @@
         </div>
       </div>
 
-      <div class="vietqr-actions">
+      <div class="vietqr-status-bar" id="vietqrStatusBar">
+        <span class="pulse-dot"></span>
+        <span id="vietqrStatusText">Đang tự động kiểm tra giao dịch...</span>
+      </div>
+
+      <div class="vietqr-actions" id="vietqrActions">
         <button type="button" class="btn btn-outline" id="vietqrLaterBtn">Thanh toán sau</button>
         <button type="button" class="btn btn-primary" id="vietqrConfirmBtn">Tôi đã chuyển khoản</button>
+      </div>
+
+      <div class="vietqr-paid-box hidden" id="vietqrPaidBox">
+        <div class="paid-check">✓</div>
+        <h4>Đã nhận thanh toán thành công!</h4>
+        <p id="vietqrPaidDesc">Hệ thống đã tự động xác nhận giao dịch của bạn.</p>
+        <button type="button" class="btn btn-primary btn-full" id="vietqrDoneBtn">Xem đơn hàng của tôi</button>
       </div>
     </div>
   </div>
@@ -465,7 +477,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-  <script src="config.js?v=20261210c"></script>
-  <script src="app.js?v=20261210c"></script>
+  <script src="config.js?v=20261210d"></script>
+  <script src="app.js?v=20261210d"></script>
 </body>
 </html>
