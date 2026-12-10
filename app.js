@@ -190,6 +190,9 @@
   ];
 
   // ====== STATE ======
+  const APP_CONFIG = window.DINHSTORE_CONFIG || {};
+  let firebaseAuth = null;
+
   const state = {
     category: "all",
     search: "",
@@ -198,11 +201,112 @@
     cart: [],
     user: null,
     pendingCheckoutAfterLogin: false,
+    activeQrOrderId: null,
     modalProduct: null,
     modalColor: "",
     modalSize: "",
     modalQty: 1,
   };
+
+  // ====== FIREBASE GOOGLE AUTH ======
+  function isFirebaseConfigured() {
+    const fb = APP_CONFIG.firebase;
+    return Boolean(
+      fb &&
+        fb.apiKey &&
+        !fb.apiKey.includes("YOUR_FIREBASE") &&
+        fb.authDomain &&
+        !fb.authDomain.includes("YOUR_PROJECT")
+    );
+  }
+
+  function initFirebaseAuth() {
+    if (!isFirebaseConfigured() || typeof window.firebase === "undefined") {
+      return;
+    }
+    try {
+      if (!window.firebase.apps.length) {
+        window.firebase.initializeApp(APP_CONFIG.firebase);
+      }
+      firebaseAuth = window.firebase.auth();
+      firebaseAuth.onAuthStateChanged((fbUser) => {
+        if (fbUser) {
+          saveSession({
+            id: fbUser.uid,
+            name: fbUser.displayName || fbUser.email?.split("@")[0] || "Thành viên Google",
+            email: fbUser.email || "",
+            photoURL: fbUser.photoURL || "",
+            provider: "google",
+          });
+          renderAuthArea();
+        } else if (state.user && state.user.provider === "google") {
+          saveSession(null);
+          renderAuthArea();
+        }
+      });
+    } catch (err) {
+      console.error("Firebase init error:", err);
+    }
+  }
+
+  async function handleGoogleLogin() {
+    const errEl = $("googleError");
+    errEl.classList.add("hidden");
+
+    if (!isFirebaseConfigured()) {
+      errEl.innerHTML =
+        "Chưa cấu hình Firebase. Hãy dán <code>apiKey</code>, <code>authDomain</code>, <code>projectId</code>, <code>appId</code> vào file <code>config.js</code> và bật Google Sign-In trên Firebase Console.";
+      errEl.classList.remove("hidden");
+      return;
+    }
+
+    if (!firebaseAuth) {
+      initFirebaseAuth();
+    }
+    if (!firebaseAuth) {
+      errEl.textContent = "Không thể khởi tạo Firebase Auth. Vui lòng tải lại trang.";
+      errEl.classList.remove("hidden");
+      return;
+    }
+
+    const btn = $("googleLoginBtn");
+    btn.disabled = true;
+    try {
+      const provider = new window.firebase.auth.GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: "select_account" });
+      const result = await firebaseAuth.signInWithPopup(provider);
+      const fbUser = result.user;
+
+      saveSession({
+        id: fbUser.uid,
+        name: fbUser.displayName || fbUser.email?.split("@")[0] || "Thành viên Google",
+        email: fbUser.email || "",
+        photoURL: fbUser.photoURL || "",
+        provider: "google",
+      });
+      renderAuthArea();
+      showToast(`Đăng nhập Google thành công! Xin chào ${state.user.name}.`);
+
+      if (state.pendingCheckoutAfterLogin) {
+        state.pendingCheckoutAfterLogin = false;
+        openCheckoutModal();
+      } else {
+        closeAllOverlays();
+      }
+    } catch (err) {
+      if (err?.code === "auth/popup-closed-by-user") {
+        errEl.textContent = "Bạn đã đóng cửa sổ đăng nhập Google.";
+      } else if (err?.code === "auth/unauthorized-domain") {
+        errEl.textContent =
+          "Tên miền này chưa được cấp phép trong Firebase. Hãy thêm dongphucdinh.name.vn vào Authentication -> Settings -> Authorized domains.";
+      } else {
+        errEl.textContent = "Đăng nhập Google thất bại: " + (err?.message || "Lỗi không xác định");
+      }
+      errEl.classList.remove("hidden");
+    } finally {
+      btn.disabled = false;
+    }
+  }
 
   // ====== HELPERS ======
   const $ = (id) => document.getElementById(id);
@@ -331,10 +435,14 @@
       .map((w) => w[0]?.toUpperCase() || "")
       .join("");
 
+    const avatarContent = state.user.photoURL
+      ? `<img src="${escapeHTML(state.user.photoURL)}" alt="${escapeHTML(state.user.name)}" referrerpolicy="no-referrer" />`
+      : escapeHTML(initials || "U");
+
     authArea.innerHTML = `
       <div class="user-menu">
         <button class="user-avatar-btn" id="userMenuToggle" type="button">
-          <span class="user-avatar">${escapeHTML(initials || "U")}</span>
+          <span class="user-avatar">${avatarContent}</span>
           <span>${escapeHTML(state.user.name.split(" ").slice(-1)[0])}</span>
         </button>
         <div class="user-dropdown hidden" id="userDropdown">
@@ -365,7 +473,14 @@
       openOrdersModal();
     });
 
-    $("logoutBtn").addEventListener("click", () => {
+    $("logoutBtn").addEventListener("click", async () => {
+      if (state.user?.provider === "google" && firebaseAuth) {
+        try {
+          await firebaseAuth.signOut();
+        } catch (err) {
+          console.error("Sign out error:", err);
+        }
+      }
       saveSession(null);
       renderAuthArea();
       showToast("Đã đăng xuất tài khoản.");
@@ -562,6 +677,7 @@
     $("authModal").classList.add("hidden");
     $("checkoutModal").classList.add("hidden");
     $("ordersModal").classList.add("hidden");
+    $("vietqrModal").classList.add("hidden");
     document.body.style.overflow = "";
   }
 
@@ -629,6 +745,7 @@
     switchAuthTab(tab);
     $("loginError").classList.add("hidden");
     $("registerError").classList.add("hidden");
+    $("googleError").classList.add("hidden");
     $("backdrop").classList.remove("hidden");
     $("authModal").classList.remove("hidden");
     document.body.style.overflow = "hidden";
@@ -675,6 +792,62 @@
     document.body.style.overflow = "hidden";
   }
 
+  // ====== VIETQR PAYMENT ======
+  function buildVietQRUrl(order) {
+    const cfg = APP_CONFIG.vietqr || {
+      bankId: "MB",
+      accountNo: "0901234567",
+      accountName: "DINH PHUC DONG",
+      template: "compact2",
+    };
+    const transferContent = `DINHSTORE ${order.id}`;
+    const params = new URLSearchParams({
+      amount: String(order.total),
+      addInfo: transferContent,
+      accountName: cfg.accountName || "",
+    });
+    return {
+      url: `https://img.vietqr.io/image/${encodeURIComponent(cfg.bankId)}-${encodeURIComponent(
+        cfg.accountNo
+      )}-${encodeURIComponent(cfg.template || "compact2")}.png?${params.toString()}`,
+      cfg,
+      transferContent,
+    };
+  }
+
+  function openVietQRModal(order) {
+    state.activeQrOrderId = order.id;
+    const { url, cfg, transferContent } = buildVietQRUrl(order);
+
+    $("vietqrImage").src = url;
+    $("qrBankName").textContent = cfg.bankName || cfg.bankId;
+    $("qrAccountName").textContent = cfg.accountName || "";
+    $("qrAccountNo").textContent = cfg.accountNo || "";
+    $("qrAmount").textContent = formatVND(order.total);
+    $("qrAmount").dataset.rawAmount = String(order.total);
+    $("qrTransferContent").textContent = transferContent;
+
+    const demoNote = $("vietqrDemoNote");
+    if (cfg.isDemoPlaceholder) {
+      demoNote.classList.remove("hidden");
+    } else {
+      demoNote.classList.add("hidden");
+    }
+
+    closeAllOverlays();
+    $("backdrop").classList.remove("hidden");
+    $("vietqrModal").classList.remove("hidden");
+    document.body.style.overflow = "hidden";
+  }
+
+  function copyText(text, label) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => showToast(`Đã sao chép ${label}.`));
+    } else {
+      showToast(`${label}: ${text}`);
+    }
+  }
+
   function openOrdersModal() {
     if (!state.user) {
       openAuthModal("login");
@@ -694,12 +867,13 @@
       `;
     } else {
       $("ordersList").innerHTML = myOrders
-        .map(
-          (o) => `
+        .map((o) => {
+          const isPendingQr = o.payment === "VietQR" && o.status === "Chờ thanh toán";
+          return `
         <div class="order-card">
           <div class="order-card-top">
             <strong>#${escapeHTML(o.id)}</strong>
-            <span class="order-status">${escapeHTML(o.status)}</span>
+            <span class="order-status ${isPendingQr ? "pending" : ""}">${escapeHTML(o.status)}</span>
           </div>
           <div class="order-card-items">
             ${o.items
@@ -710,9 +884,16 @@
             <span>${escapeHTML(o.createdAt)} · ${escapeHTML(o.payment)}</span>
             <strong>${formatVND(o.total)}</strong>
           </div>
+          ${
+            isPendingQr
+              ? `<button type="button" class="btn btn-outline btn-sm btn-full order-qr-btn" data-reopen-qr="${escapeHTML(
+                  o.id
+                )}">Hiện mã QR thanh toán</button>`
+              : ""
+          }
         </div>
-      `
-        )
+      `;
+        })
         .join("");
     }
 
@@ -871,6 +1052,47 @@
     $("closeAuthModal").addEventListener("click", closeAllOverlays);
     $("closeCheckoutModal").addEventListener("click", closeAllOverlays);
     $("closeOrdersModal").addEventListener("click", closeAllOverlays);
+    $("closeVietqrModal").addEventListener("click", closeAllOverlays);
+
+    // Google Login button
+    $("googleLoginBtn").addEventListener("click", handleGoogleLogin);
+
+    // VietQR modal buttons
+    document.querySelectorAll("[data-copy-target]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const el = $(btn.dataset.copyTarget);
+        if (el) copyText(el.textContent.trim(), "thông tin chuyển khoản");
+      });
+    });
+
+    $("copyAmountBtn").addEventListener("click", () => {
+      const raw = $("qrAmount").dataset.rawAmount || "";
+      copyText(raw, "số tiền");
+    });
+
+    $("vietqrLaterBtn").addEventListener("click", () => {
+      showToast("Đơn hàng đã được lưu. Bạn có thể mở lại mã QR trong mục Đơn hàng của tôi.");
+      openOrdersModal();
+    });
+
+    $("vietqrConfirmBtn").addEventListener("click", () => {
+      const orders = getOrders();
+      const target = orders.find((o) => o.id === state.activeQrOrderId);
+      if (target) {
+        target.status = "Chờ xác nhận thanh toán";
+        saveOrders(orders);
+      }
+      showToast(`Đã ghi nhận chuyển khoản cho đơn #${state.activeQrOrderId}!`);
+      openOrdersModal();
+    });
+
+    // Reopen QR from orders list
+    $("ordersList").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-reopen-qr]");
+      if (!btn) return;
+      const order = getOrders().find((o) => o.id === btn.dataset.reopenQr);
+      if (order) openVietQRModal(order);
+    });
 
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") closeAllOverlays();
@@ -971,16 +1193,17 @@
     $("checkoutForm").addEventListener("submit", (e) => {
       e.preventDefault();
       const { total } = getCartTotals();
+      const paymentMethod = $("shipPayment").value;
       const newOrder = {
         id: "DH" + String(Date.now()).slice(-6),
         userEmail: state.user.email,
         recipient: $("shipName").value.trim(),
         phone: $("shipPhone").value.trim(),
         address: $("shipAddress").value.trim(),
-        payment: $("shipPayment").value,
+        payment: paymentMethod,
         items: [...state.cart],
         total,
-        status: "Đã xác nhận",
+        status: paymentMethod === "VietQR" ? "Chờ thanh toán" : "Đã xác nhận",
         createdAt: new Date().toLocaleString("vi-VN"),
       };
 
@@ -994,8 +1217,13 @@
       renderCart();
       $("checkoutForm").reset();
 
-      showToast(`Đặt hàng thành công! Mã đơn #${newOrder.id}`);
-      openOrdersModal();
+      if (paymentMethod === "VietQR") {
+        showToast(`Đã tạo đơn #${newOrder.id}. Vui lòng quét mã VietQR để thanh toán.`);
+        openVietQRModal(newOrder);
+      } else {
+        showToast(`Đặt hàng thành công! Mã đơn #${newOrder.id}`);
+        openOrdersModal();
+      }
     });
   }
 
@@ -1003,6 +1231,7 @@
   function init() {
     getUsers(); // ensure demo account exists
     loadSession();
+    initFirebaseAuth();
     loadCart();
     renderAuthArea();
     renderProducts();

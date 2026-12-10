@@ -243,6 +243,13 @@ a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
+}
+
+.user-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
 .user-dropdown {
@@ -1270,6 +1277,179 @@ a {
   border-top: 1px solid var(--border);
 }
 
+/* Google Sign-In Button & Divider */
+.btn-google {
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 11px 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: var(--transition);
+  margin-bottom: 12px;
+}
+
+.btn-google:hover {
+  background: var(--surface-soft);
+  border-color: #d4d4d8;
+}
+
+.btn-google:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0 16px;
+  font-size: 12.5px;
+  color: var(--text-muted);
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+/* VietQR Payment Modal */
+.modal-vietqr {
+  max-width: 640px;
+}
+
+.vietqr-header {
+  text-align: center;
+  margin-bottom: 14px;
+}
+
+.vietqr-header h3 {
+  margin: 0 0 4px;
+  font-size: 20px;
+}
+
+.vietqr-header .modal-sub {
+  margin-bottom: 0;
+}
+
+.vietqr-demo-note {
+  background: var(--accent-soft);
+  border: 1px solid #fcd34d;
+  color: #92400e;
+  font-size: 12.5px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 16px;
+}
+
+.vietqr-demo-note code {
+  background: rgba(255, 255, 255, 0.7);
+  padding: 1px 5px;
+  border-radius: 4px;
+}
+
+.vietqr-grid {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: 20px;
+  align-items: center;
+  margin-bottom: 20px;
+}
+
+.vietqr-img-box {
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.vietqr-img-box img {
+  width: 100%;
+  border-radius: var(--radius-sm);
+}
+
+.vietqr-details {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.vietqr-row {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 9px 12px;
+}
+
+.vietqr-row span {
+  display: block;
+  font-size: 11.5px;
+  color: var(--text-muted);
+  margin-bottom: 2px;
+}
+
+.vietqr-row strong {
+  font-size: 14px;
+}
+
+.qr-amount {
+  color: var(--accent);
+  font-size: 16px !important;
+}
+
+.copy-group {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.copy-btn {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  border-radius: 6px;
+  padding: 4px 9px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: var(--transition);
+}
+
+.copy-btn:hover {
+  border-color: var(--primary);
+  background: var(--surface-soft);
+}
+
+.vietqr-actions {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr;
+  gap: 12px;
+}
+
+.order-status.pending {
+  color: #b45309;
+  background: #fef3c7;
+}
+
+.order-qr-btn {
+  margin-top: 10px;
+}
+
 /* Toast */
 .toast-container {
   position: fixed;
@@ -1337,6 +1517,16 @@ a {
     grid-template-columns: 1fr;
   }
   .form-row {
+    grid-template-columns: 1fr;
+  }
+  .vietqr-grid {
+    grid-template-columns: 1fr;
+  }
+  .vietqr-img-box {
+    max-width: 260px;
+    margin: 0 auto;
+  }
+  .vietqr-actions {
     grid-template-columns: 1fr;
   }
 }
