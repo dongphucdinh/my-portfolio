@@ -23,7 +23,7 @@
       id: "at-01",
       name: "Áo Thun Basic Cotton 250GSM",
       category: "ao-thun",
-      price: 249000,
+      price: 0,
       oldPrice: 299000,
       badge: "Best Seller",
       badgeType: "default",
