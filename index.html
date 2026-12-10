@@ -1,308 +1,391 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="vi">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Cờ Tỷ Phú</title>
-    <meta name="description" content="Cờ Tỷ Phú 32 ô 3D Isometric: mua đất xây 3 nhà & khách sạn, mua lại thành phố, 4 Bãi Biển, Đảo Hoang, Giải Vô Địch, World Tour, Bot AI & Chơi Online.">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="style.css">
-    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
-    <script defer src="js/data.js"></script>
-    <script defer src="js/firebase-config.js"></script>
-    <script defer src="js/art.js"></script>
-    <script defer src="js/sound.js"></script>
-    <script defer src="js/engine.js"></script>
-    <script defer src="js/ai.js"></script>
-    <script defer src="js/network.js"></script>
-    <script defer src="js/ui.js"></script>
-    <script defer src="js/main.js"></script>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DINH STORE — Thời Trang Tối Giản</title>
+  <meta name="description" content="Cửa hàng thời trang tối giản DINH STORE — Áo thun, áo sơ mi, quần và áo khoác chất lượng cao." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-    <!-- LOBBY / SETUP SCREEN -->
-    <section id="screen-lobby" class="screen-lobby">
-        <div class="lobby-shell">
-            <header class="lobby-header">
-                <div class="brand-badge">🎲 32 Ô CHUẨN 3D ISOMETRIC</div>
-                <h1>CỜ TỶ PHÚ</h1>
-                <p>Xây nhà, mua lại thành phố, tranh cúp World Championships, bay World Tour &amp; săn 4 Bãi Biển — chơi cùng Bot AI hoặc Online với bạn bè.</p>
-                <div class="lobby-top-actions">
-                    <button type="button" id="btn-lobby-rules" class="btn btn-ghost btn-sm">📖 Luật chơi</button>
-                    <button type="button" id="btn-lobby-sound" class="btn btn-ghost btn-sm">🔊 Âm thanh: Bật</button>
-                </div>
-            </header>
+  <!-- Top Announcement Bar -->
+  <div class="announcement-bar">
+    <span>Miễn phí vận chuyển cho đơn từ <strong>500.000đ</strong> · Nhập mã <strong>GIAM10</strong> giảm 10%</span>
+  </div>
 
-            <div class="lobby-card">
-                <div class="mode-tabs" role="tablist">
-                    <button type="button" class="mode-tab active" data-mode="local" role="tab" aria-selected="true">
-                        🖥️ Chơi trên máy / Đấu Bot
-                    </button>
-                    <button type="button" class="mode-tab" data-mode="online" role="tab" aria-selected="false">
-                        🌐 Chơi Online
-                    </button>
-                </div>
+  <!-- Header -->
+  <header class="header">
+    <div class="container header-inner">
+      <a href="#" class="logo" id="logoBtn">
+        <span class="logo-mark">D</span>
+        <span class="logo-text">DINH STORE</span>
+      </a>
 
-                <!-- LOCAL MODE PANEL -->
-                <div id="panel-local" class="mode-panel active">
-                    <div class="panel-head-row">
-                        <div>
-                            <h2>Thiết lập người chơi (2–4 người)</h2>
-                            <p class="muted-text">Chọn tên, nhân vật và bật/tắt Bot AI cho từng góc bàn.</p>
-                        </div>
-                        <div class="preset-row">
-                            <button type="button" class="btn btn-ghost btn-xs" data-preset="1v3">1 Người + 3 Bot</button>
-                            <button type="button" class="btn btn-ghost btn-xs" data-preset="2p">2 Người</button>
-                            <button type="button" id="btn-add-local-player" class="btn btn-secondary btn-xs">+ Thêm người</button>
-                        </div>
-                    </div>
+      <nav class="nav" aria-label="Danh mục chính">
+        <button class="nav-link active" data-category="all">Tất cả</button>
+        <button class="nav-link" data-category="ao-thun">Áo thun</button>
+        <button class="nav-link" data-category="so-mi">Áo sơ mi</button>
+        <button class="nav-link" data-category="quan">Quần</button>
+        <button class="nav-link" data-category="ao-khoac">Áo khoác</button>
+      </nav>
 
-                    <div id="local-players-editor" class="players-editor"></div>
+      <div class="header-actions">
+        <div class="search-box">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
+          <input type="text" id="searchInput" placeholder="Tìm áo, quần..." aria-label="Tìm kiếm sản phẩm" />
+        </div>
 
-                    <div class="rules-bar">
-                        <label class="field-inline">
-                            <span>Tiền khởi đầu:</span>
-                            <select id="local-starting-cash">
-                                <option value="2000000" selected>2 000 000 (Chuẩn)</option>
-                                <option value="1500000">1 500 000 (Nhanh)</option>
-                                <option value="3000000">3 000 000 (Tỷ phú)</option>
-                            </select>
-                        </label>
-                        <label class="field-inline">
-                            <span>Thời gian trận:</span>
-                            <select id="local-match-minutes">
-                                <option value="20" selected>20 phút (Chuẩn)</option>
-                                <option value="40">40 phút</option>
-                                <option value="60">60 phút</option>
-                                <option value="0">Không giới hạn</option>
-                            </select>
-                        </label>
-                    </div>
+        <!-- Auth Button / User Menu -->
+        <div class="auth-area" id="authArea">
+          <button class="btn-icon-text" id="openAuthBtn" type="button">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+              <circle cx="12" cy="7" r="4"></circle>
+            </svg>
+            <span>Đăng nhập</span>
+          </button>
+        </div>
 
-                    <button type="button" id="btn-start-local" class="btn btn-arcade-blue btn-lg btn-block">
-                        🚀 Bắt đầu ván mới
-                    </button>
-                </div>
+        <!-- Cart Button -->
+        <button class="cart-btn" id="openCartBtn" type="button" aria-label="Mở giỏ hàng">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"></path>
+            <path d="M3 6h18"></path>
+            <path d="M16 10a4 4 0 0 1-8 0"></path>
+          </svg>
+          <span class="cart-badge" id="cartBadge">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
 
-                <!-- ONLINE MODE PANEL -->
-                <div id="panel-online" class="mode-panel">
-                    <div id="online-status-banner" class="status-banner hidden"></div>
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="container hero-inner">
+      <div class="hero-content">
+        <span class="hero-eyebrow">Bộ Sưu Tập 2026</span>
+        <h1 class="hero-title">Thời trang tối giản,<br />mặc đẹp mỗi ngày.</h1>
+        <p class="hero-desc">
+          Chất liệu cotton thoáng mát, phom dáng hiện đại và dễ phối đồ cho mọi hoàn cảnh — từ đi làm, đi học đến dạo phố cuối tuần.
+        </p>
+        <div class="hero-cta">
+          <a href="#catalog" class="btn btn-primary">Mua sắm ngay</a>
+          <button type="button" class="btn btn-outline" id="heroLoginBtn">Đăng nhập thành viên</button>
+        </div>
+        <div class="hero-stats">
+          <div>
+            <strong>100%</strong>
+            <span>Cotton cao cấp</span>
+          </div>
+          <div>
+            <strong>7 ngày</strong>
+            <span>Đổi trả miễn phí</span>
+          </div>
+          <div>
+            <strong>24/7</strong>
+            <span>Hỗ trợ tận tâm</span>
+          </div>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="hero-card">
+          <img
+            src="https://images.unsplash.com/photo-1489987707025-afc232f7ea0f?auto=format&fit=crop&w=900&q=80"
+            alt="Bộ sưu tập quần áo tối giản DINH STORE"
+            loading="eager"
+          />
+          <div class="hero-card-tag">
+            <span>Best Seller</span>
+            <strong>Áo Thun Basic 250GSM</strong>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 
-                    <div id="online-entry-view">
-                        <div class="online-profile-box">
-                            <label class="field-stack">
-                                <span>Tên hiển thị của bạn</span>
-                                <input type="text" id="online-name" maxlength="18" placeholder="VD: DevNguyen" value="Người chơi">
-                            </label>
-                            <div class="field-stack">
-                                <span>Chọn biểu tượng</span>
-                                <div id="online-avatar-picker" class="avatar-picker"></div>
-                            </div>
-                        </div>
+  <!-- Main Catalog -->
+  <main class="container catalog-section" id="catalog">
+    <div class="catalog-header">
+      <div>
+        <h2 class="section-title" id="catalogTitle">Tất cả sản phẩm</h2>
+        <p class="section-subtitle" id="catalogCount">Hiển thị 12 sản phẩm</p>
+      </div>
 
-                        <div class="online-split">
-                            <div class="online-box">
-                                <h3>🏠 Tạo phòng mới</h3>
-                                <p class="muted-text">Bạn làm chủ phòng, gửi mã 6 ký tự cho bạn bè và thêm Bot AI nếu thiếu người.</p>
-                                <label class="field-inline">
-                                    <span>Tiền khởi đầu:</span>
-                                    <select id="online-starting-cash">
-                                        <option value="2000000" selected>2 000 000 (Chuẩn)</option>
-                                        <option value="1500000">1 500 000</option>
-                                        <option value="3000000">3 000 000</option>
-                                    </select>
-                                </label>
-                                <label class="field-inline">
-                                    <span>Thời gian:</span>
-                                    <select id="online-match-minutes">
-                                        <option value="20" selected>20 phút</option>
-                                        <option value="40">40 phút</option>
-                                        <option value="60">60 phút</option>
-                                        <option value="0">Không giới hạn</option>
-                                    </select>
-                                </label>
-                                <button type="button" id="btn-create-room" class="btn btn-arcade-blue btn-block">
-                                    ✨ Tạo phòng Online
-                                </button>
-                            </div>
+      <div class="catalog-controls">
+        <div class="mobile-categories" id="mobileCategories">
+          <button class="chip active" data-category="all">Tất cả</button>
+          <button class="chip" data-category="ao-thun">Áo thun</button>
+          <button class="chip" data-category="so-mi">Áo sơ mi</button>
+          <button class="chip" data-category="quan">Quần</button>
+          <button class="chip" data-category="ao-khoac">Áo khoác</button>
+        </div>
 
-                            <div class="online-box">
-                                <h3>🔑 Vào phòng có sẵn</h3>
-                                <p class="muted-text">Nhập mã 6 ký tự từ bạn bè hoặc mở trực tiếp link mời.</p>
-                                <label class="field-stack">
-                                    <span>Mã phòng</span>
-                                    <input type="text" id="join-room-code" maxlength="6" placeholder="VD: AB12CD" autocomplete="off">
-                                </label>
-                                <button type="button" id="btn-join-room" class="btn btn-accent btn-block">
-                                    🚪 Tham gia phòng
-                                </button>
-                            </div>
-                        </div>
-                    </div>
+        <label class="sort-label">
+          <span>Sắp xếp:</span>
+          <select id="sortSelect" aria-label="Sắp xếp sản phẩm">
+            <option value="featured">Nổi bật</option>
+            <option value="price-asc">Giá thấp → cao</option>
+            <option value="price-desc">Giá cao → thấp</option>
+            <option value="name-asc">Tên A → Z</option>
+          </select>
+        </label>
+      </div>
+    </div>
 
-                    <div id="online-room-panel" class="hidden">
-                        <div class="room-code-hero">
-                            <div>
-                                <span class="muted-text">MÃ PHÒNG CỦA BẠN</span>
-                                <div id="room-code-display" class="room-code-text">------</div>
-                            </div>
-                            <div class="room-share-btns">
-                                <button type="button" id="btn-copy-code" class="btn btn-secondary btn-sm">📋 Copy mã</button>
-                                <button type="button" id="btn-copy-link" class="btn btn-ghost btn-sm">🔗 Copy link mời</button>
-                            </div>
-                        </div>
+    <div class="product-grid" id="productGrid">
+      <!-- Rendered by app.js -->
+    </div>
 
-                        <div class="panel-head-row">
-                            <h3>Danh sách trong phòng (<span id="online-slot-count">1</span>/4)</h3>
-                            <button type="button" id="btn-online-add-bot" class="btn btn-secondary btn-xs hidden">+ Thêm Bot AI</button>
-                        </div>
+    <div class="empty-state hidden" id="emptyState">
+      <p>Không tìm thấy sản phẩm phù hợp với từ khóa của bạn.</p>
+      <button class="btn btn-outline" id="resetFilterBtn" type="button">Xem tất cả sản phẩm</button>
+    </div>
+  </main>
 
-                        <div id="online-slots-list" class="online-slots-list"></div>
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container footer-inner">
+      <div>
+        <div class="logo footer-logo">
+          <span class="logo-mark">D</span>
+          <span class="logo-text">DINH STORE</span>
+        </div>
+        <p class="footer-desc">
+          Shop quần áo tối giản trực tuyến tại <strong>dongphucdinh.name.vn</strong>. Đơn giản, tinh tế và dễ mặc mỗi ngày.
+        </p>
+      </div>
+      <div class="footer-col">
+        <h4>Danh mục</h4>
+        <a href="#catalog" data-footer-cat="ao-thun">Áo thun</a>
+        <a href="#catalog" data-footer-cat="so-mi">Áo sơ mi</a>
+        <a href="#catalog" data-footer-cat="quan">Quần</a>
+        <a href="#catalog" data-footer-cat="ao-khoac">Áo khoác</a>
+      </div>
+      <div class="footer-col">
+        <h4>Hỗ trợ</h4>
+        <a href="#catalog">Hướng dẫn chọn size</a>
+        <a href="#catalog">Chính sách đổi trả</a>
+        <a href="#catalog">Giao hàng toàn quốc</a>
+      </div>
+      <div class="footer-col">
+        <h4>Liên hệ</h4>
+        <span>Email: support@dongphucdinh.name.vn</span>
+        <span>Hotline: 0901 234 567</span>
+        <span>Giờ làm việc: 08:30 – 21:30</span>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="container">
+        <span>© 2026 DINH STORE (dongphucdinh.name.vn). All rights reserved.</span>
+      </div>
+    </div>
+  </footer>
 
-                        <div id="online-host-controls" class="online-footer-actions hidden">
-                            <button type="button" id="btn-start-online" class="btn btn-arcade-blue btn-lg">🚀 Bắt đầu ván đấu</button>
-                            <button type="button" id="btn-leave-room" class="btn btn-danger btn-sm">Thoát phòng</button>
-                        </div>
-                        <div id="online-client-controls" class="online-footer-actions hidden">
-                            <span class="waiting-pill">⏳ Đang chờ chủ phòng bắt đầu...</span>
-                            <button type="button" id="btn-leave-room-client" class="btn btn-danger btn-sm">Rời phòng</button>
-                        </div>
-                    </div>
-                </div>
+  <!-- Backdrop -->
+  <div class="backdrop hidden" id="backdrop"></div>
+
+  <!-- Cart Drawer -->
+  <aside class="drawer hidden" id="cartDrawer" aria-label="Giỏ hàng">
+    <div class="drawer-header">
+      <h3>Giỏ hàng (<span id="drawerCartCount">0</span>)</h3>
+      <button class="icon-close" id="closeCartBtn" type="button" aria-label="Đóng giỏ hàng">&times;</button>
+    </div>
+
+    <div class="drawer-body" id="cartItems">
+      <!-- Rendered by app.js -->
+    </div>
+
+    <div class="drawer-footer" id="cartFooter">
+      <div class="promo-row">
+        <input type="text" id="promoInput" placeholder="Mã giảm giá (VD: GIAM10)" />
+        <button type="button" class="btn btn-outline btn-sm" id="applyPromoBtn">Áp dụng</button>
+      </div>
+      <div class="summary-line">
+        <span>Tạm tính</span>
+        <span id="cartSubtotal">0đ</span>
+      </div>
+      <div class="summary-line hidden" id="discountRow">
+        <span>Giảm giá (<span id="discountCodeLabel"></span>)</span>
+        <span class="text-discount" id="cartDiscount">-0đ</span>
+      </div>
+      <div class="summary-line">
+        <span>Phí vận chuyển</span>
+        <span id="cartShipping">0đ</span>
+      </div>
+      <div class="summary-total">
+        <span>Tổng cộng</span>
+        <strong id="cartTotal">0đ</strong>
+      </div>
+      <button type="button" class="btn btn-primary btn-full" id="checkoutBtn">Tiến hành đặt hàng</button>
+    </div>
+  </aside>
+
+  <!-- Product Detail Modal -->
+  <div class="modal hidden" id="productModal" role="dialog" aria-modal="true" aria-labelledby="modalProductName">
+    <div class="modal-card modal-product">
+      <button class="icon-close modal-close" id="closeProductModal" type="button" aria-label="Đóng">&times;</button>
+      <div class="modal-product-grid">
+        <div class="modal-product-img">
+          <img id="modalProductImg" src="" alt="" />
+        </div>
+        <div class="modal-product-info">
+          <span class="badge-cat" id="modalProductCat"></span>
+          <h3 id="modalProductName"></h3>
+          <div class="modal-price-row">
+            <span class="price-current" id="modalProductPrice"></span>
+            <span class="price-old" id="modalProductOldPrice"></span>
+          </div>
+          <p class="modal-desc" id="modalProductDesc"></p>
+
+          <div class="option-group">
+            <label>Màu sắc: <strong id="selectedColorLabel"></strong></label>
+            <div class="option-pills" id="modalColorOptions"></div>
+          </div>
+
+          <div class="option-group">
+            <label>Kích thước: <strong id="selectedSizeLabel"></strong></label>
+            <div class="option-pills" id="modalSizeOptions"></div>
+          </div>
+
+          <div class="modal-actions">
+            <div class="qty-control">
+              <button type="button" id="modalQtyMinus">−</button>
+              <span id="modalQtyVal">1</span>
+              <button type="button" id="modalQtyPlus">+</button>
             </div>
+            <button type="button" class="btn btn-primary btn-full" id="modalAddToCartBtn">Thêm vào giỏ hàng</button>
+          </div>
         </div>
-    </section>
+      </div>
+    </div>
+  </div>
 
-    <!-- 3D ISOMETRIC TABLETOP GAME ARENA -->
-    <section id="screen-game" class="screen-game hidden">
-        <!-- TOP STATUS PILL -->
-        <div class="top-status-bar">
-            <div id="turn-badge" class="turn-badge">Lượt #1</div>
-            <span id="online-room-chip" class="room-chip hidden"></span>
-            <span id="conn-status-pill" class="conn-pill hidden">🟢 Online</span>
+  <!-- Auth Modal (Login / Register) -->
+  <div class="modal hidden" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+    <div class="modal-card modal-auth">
+      <button class="icon-close modal-close" id="closeAuthModal" type="button" aria-label="Đóng">&times;</button>
+      <div class="auth-header">
+        <div class="logo">
+          <span class="logo-mark">D</span>
+          <span class="logo-text">DINH STORE</span>
+        </div>
+        <h3 id="authModalTitle">Chào mừng trở lại</h3>
+        <p id="authModalSubtitle">Đăng nhập để đặt hàng và theo dõi đơn hàng của bạn.</p>
+      </div>
+
+      <div class="auth-tabs">
+        <button type="button" class="auth-tab active" data-auth-tab="login">Đăng nhập</button>
+        <button type="button" class="auth-tab" data-auth-tab="register">Đăng ký</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="loginForm" class="auth-form">
+        <div class="form-group">
+          <label for="loginEmail">Email</label>
+          <input type="email" id="loginEmail" required placeholder="ban@example.com" autocomplete="email" />
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Mật khẩu</label>
+          <input type="password" id="loginPassword" required placeholder="Nhập mật khẩu" autocomplete="current-password" />
+        </div>
+        <div class="form-error hidden" id="loginError"></div>
+        <button type="submit" class="btn btn-primary btn-full">Đăng nhập</button>
+
+        <div class="demo-account-box">
+          <span>Tài khoản dùng thử:</span>
+          <code>demo@dongphucdinh.name.vn</code> / <code>123456</code>
+          <button type="button" class="link-btn" id="fillDemoBtn">Điền nhanh</button>
+        </div>
+      </form>
+
+      <!-- Register Form -->
+      <form id="registerForm" class="auth-form hidden">
+        <div class="form-group">
+          <label for="regName">Họ và tên</label>
+          <input type="text" id="regName" required placeholder="Nguyễn Văn A" autocomplete="name" />
+        </div>
+        <div class="form-group">
+          <label for="regEmail">Email</label>
+          <input type="email" id="regEmail" required placeholder="ban@example.com" autocomplete="email" />
+        </div>
+        <div class="form-group">
+          <label for="regPassword">Mật khẩu (tối thiểu 6 ký tự)</label>
+          <input type="password" id="regPassword" required minlength="6" placeholder="Tạo mật khẩu" autocomplete="new-password" />
+        </div>
+        <div class="form-error hidden" id="registerError"></div>
+        <button type="submit" class="btn btn-primary btn-full">Tạo tài khoản</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Checkout Modal -->
+  <div class="modal hidden" id="checkoutModal" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle">
+    <div class="modal-card modal-checkout">
+      <button class="icon-close modal-close" id="closeCheckoutModal" type="button" aria-label="Đóng">&times;</button>
+      <h3 id="checkoutTitle">Thông tin đặt hàng</h3>
+      <p class="modal-sub">Kiểm tra thông tin nhận hàng trước khi xác nhận.</p>
+
+      <form id="checkoutForm" class="auth-form">
+        <div class="form-row">
+          <div class="form-group">
+            <label for="shipName">Họ tên người nhận</label>
+            <input type="text" id="shipName" required />
+          </div>
+          <div class="form-group">
+            <label for="shipPhone">Số điện thoại</label>
+            <input type="tel" id="shipPhone" required placeholder="09xxxxxxxx" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="shipAddress">Địa chỉ giao hàng</label>
+          <input type="text" id="shipAddress" required placeholder="Số nhà, đường, phường/xã, quận/huyện, tỉnh/thành" />
+        </div>
+        <div class="form-group">
+          <label for="shipPayment">Phương thức thanh toán</label>
+          <select id="shipPayment">
+            <option value="COD">Thanh toán khi nhận hàng (COD)</option>
+            <option value="Chuyển khoản ngân hàng">Chuyển khoản ngân hàng</option>
+            <option value="Ví điện tử MoMo">Ví điện tử MoMo</option>
+          </select>
         </div>
 
-        <!-- WORLD TOUR FLIGHT BANNER -->
-        <div id="world-tour-banner" class="world-tour-banner hidden">
-            <span>✈️ <strong>WORLD TOUR:</strong> Nhấn vào bất kỳ ô nào trên bàn cờ để bay tới (Phí 50 000)</span>
-            <button type="button" id="btn-cancel-world-tour" class="btn btn-danger btn-xs">HỦY (Tung xúc xắc)</button>
+        <div class="checkout-summary">
+          <div class="summary-line">
+            <span>Số sản phẩm</span>
+            <strong id="checkoutItemCount">0</strong>
+          </div>
+          <div class="summary-total">
+            <span>Tổng thanh toán</span>
+            <strong id="checkoutTotal">0đ</strong>
+          </div>
         </div>
 
-        <!-- 4 CORNER PLAYER HUD ANCHORS -->
-        <div id="corner-hud-0" class="corner-hud corner-tl hidden"></div>
-        <div id="corner-hud-1" class="corner-hud corner-tr hidden"></div>
-        <div id="corner-hud-2" class="corner-hud corner-bl hidden"></div>
-        <div id="corner-hud-3" class="corner-hud corner-br hidden"></div>
+        <button type="submit" class="btn btn-primary btn-full">Xác nhận đặt hàng</button>
+      </form>
+    </div>
+  </div>
 
-        <!-- LEFT TRANSLUCENT FEED & ONLINE CHAT -->
-        <aside id="left-feed-dock" class="left-feed-dock">
-            <div id="chat-panel" class="chat-panel hidden">
-                <div class="chat-head">💬 Chat phòng Online</div>
-                <div id="chat-messages" class="chat-messages"></div>
-                <div class="emoji-strip">
-                    <button type="button" class="emoji-btn" data-emoji="👍">👍</button>
-                    <button type="button" class="emoji-btn" data-emoji="😂">😂</button>
-                    <button type="button" class="emoji-btn" data-emoji="😱">😱</button>
-                    <button type="button" class="emoji-btn" data-emoji="💸">💸</button>
-                    <button type="button" class="emoji-btn" data-emoji="🔥">🔥</button>
-                </div>
-                <form id="chat-form" class="chat-form">
-                    <input type="text" id="chat-input" maxlength="160" placeholder="Nhắn tin...">
-                    <button type="submit" class="btn btn-arcade-blue btn-xs">Gửi</button>
-                </form>
-            </div>
-            <div class="feed-title">📜 Nhật ký trận đấu</div>
-            <div id="game-log" class="game-log"></div>
-        </aside>
+  <!-- Account / Orders Modal -->
+  <div class="modal hidden" id="ordersModal" role="dialog" aria-modal="true" aria-labelledby="ordersTitle">
+    <div class="modal-card modal-orders">
+      <button class="icon-close modal-close" id="closeOrdersModal" type="button" aria-label="Đóng">&times;</button>
+      <h3 id="ordersTitle">Đơn hàng của tôi</h3>
+      <p class="modal-sub" id="ordersUserInfo"></p>
+      <div class="orders-list" id="ordersList">
+        <!-- Rendered by app.js -->
+      </div>
+    </div>
+  </div>
 
-        <!-- RIGHT FLOATING GLOSSY BLUE CIRCULAR ACTION STACK -->
-        <div class="right-fab-stack">
-            <button type="button" id="btn-toggle-iso" class="fab-btn" title="Đổi góc nhìn 3D / 2D Phẳng">
-                <span>🔍</span>
-                <small>3D/2D</small>
-            </button>
-            <button type="button" id="btn-toggle-feed" class="fab-btn" title="Ẩn/Hiện Nhật ký &amp; Chat">
-                <span>📜</span>
-                <small>Log</small>
-            </button>
-            <button type="button" id="btn-sound" class="fab-btn" title="Bật/Tắt âm thanh">
-                <span>🔊</span>
-                <small>Loa</small>
-            </button>
-            <button type="button" id="btn-rules" class="fab-btn" title="Xem Luật chơi">
-                <span>📖</span>
-                <small>Luật</small>
-            </button>
-            <button type="button" id="btn-exit-game" class="fab-btn fab-danger" title="Thoát về sảnh chính">
-                <span>🚪</span>
-                <small>Thoát</small>
-            </button>
-        </div>
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
-        <!-- CENTER 3D ISOMETRIC STAGE -->
-        <main class="iso-stage">
-            <div id="table-props-layer" class="table-props-layer" aria-hidden="true"></div>
-
-            <div id="iso-camera" class="iso-camera">
-                <div class="iso-plane">
-                    <div class="board-floor-shadow"></div>
-                    <div id="board" class="board">
-                        <div class="board-slab-bottom"></div>
-                        <div class="board-slab-right"></div>
-                        <!-- 32 tiles injected by ui.js -->
-                        <div id="board-center" class="board-center">
-                            <div class="pitch-markings">
-                                <div class="pitch-ring"></div>
-                                <div class="pitch-brand">CỜ TỶ PHÚ</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- UN-SKEWED CENTER SCOREBOARD, DICE & FLOATING FX -->
-            <div class="board-hud-overlay">
-                <div class="dice-cluster" id="dice-cluster">
-                    <div id="match-timer-badge" class="match-timer-badge">20:00</div>
-                    <div class="dice-stage" id="dice-stage">
-                        <div class="die-slot die-slot-1" id="die-slot-1">
-                            <div class="die-shadow"></div>
-                            <div class="die-mover">
-                                <div class="die-tilt">
-                                    <div id="dice-1" class="die-cube" data-val="1"></div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="die-slot die-slot-2" id="die-slot-2">
-                            <div class="die-shadow"></div>
-                            <div class="die-mover">
-                                <div class="die-tilt">
-                                    <div id="dice-2" class="die-cube" data-val="1"></div>
-                                </div>
-                            </div>
-                        </div>
-                        <div id="dice-impact-fx" class="dice-impact-fx" aria-hidden="true"></div>
-                    </div>
-                    <div id="dice-total-badge" class="dice-total-badge">2</div>
-                    <div id="double-splash" class="double-splash hidden">DOUBLE!</div>
-                </div>
-                <div id="float-fx-layer" class="float-fx-layer" aria-hidden="true"></div>
-            </div>
-        </main>
-
-        <!-- BOTTOM-CENTER FLOATING ARCADE CONTROLS -->
-        <div class="bottom-action-dock">
-            <div id="event-ticker" class="event-ticker">Sẵn sàng tung xúc xắc!</div>
-            <div id="center-actions" class="center-actions"></div>
-        </div>
-    </section>
-
-    <!-- MODAL ROOT -->
-    <div id="modal-root" class="modal-backdrop hidden" role="dialog" aria-modal="true"></div>
-
-    <!-- TOAST LAYER -->
-    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+  <script src="app.js"></script>
 </body>
 </html>

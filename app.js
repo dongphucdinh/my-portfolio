@@ -1,0 +1,1014 @@
+(() => {
+  "use strict";
+
+  // ====== STORAGE KEYS ======
+  const STORAGE_KEYS = {
+    USERS: "dinhstore_users_v1",
+    SESSION: "dinhstore_session_v1",
+    CART: "dinhstore_cart_v1",
+    ORDERS: "dinhstore_orders_v1",
+  };
+
+  // ====== PRODUCT CATALOG ======
+  const CATEGORY_LABELS = {
+    all: "Tất cả sản phẩm",
+    "ao-thun": "Áo thun",
+    "so-mi": "Áo sơ mi",
+    quan: "Quần",
+    "ao-khoac": "Áo khoác",
+  };
+
+  const PRODUCTS = [
+    {
+      id: "at-01",
+      name: "Áo Thun Basic Cotton 250GSM",
+      category: "ao-thun",
+      price: 249000,
+      oldPrice: 299000,
+      badge: "Best Seller",
+      badgeType: "default",
+      colors: ["Đen", "Trắng", "Be"],
+      sizes: ["S", "M", "L", "XL"],
+      image: "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=700&q=80",
+      description:
+        "Chất liệu 100% cotton 2 chiều dày dặn 250GSM, đứng phom, thấm hút mồ hôi tốt và không xù lông sau nhiều lần giặt.",
+    },
+    {
+      id: "at-02",
+      name: "Áo Polo Pique Cổ Dệt Tối Giản",
+      category: "ao-thun",
+      price: 349000,
+      oldPrice: 420000,
+      badge: "-17%",
+      badgeType: "sale",
+      colors: ["Trắng", "Xanh Navy", "Xám"],
+      sizes: ["M", "L", "XL"],
+      image: "https://images.unsplash.com/photo-1586363104862-3a5e2ab60d99?auto=format&fit=crop&w=700&q=80",
+      description:
+        "Vải cá sấu pique thoáng khí, cổ bo dệt chắc chắn, phù hợp mặc đi làm lẫn đi chơi cuối tuần.",
+    },
+    {
+      id: "at-03",
+      name: "Áo Thun Oversize Wash Vintage",
+      category: "ao-thun",
+      price: 289000,
+      oldPrice: null,
+      badge: "Mới",
+      badgeType: "default",
+      colors: ["Xám Than", "Nâu Đất"],
+      sizes: ["M", "L", "XL"],
+      image: "https://images.unsplash.com/photo-1576566588028-4147f3842f27?auto=format&fit=crop&w=700&q=80",
+      description:
+        "Phom rộng thoải mái, xử lý wash nhẹ tạo hiệu ứng màu trầm cá tính, dễ phối với quần jeans hoặc quần short.",
+    },
+    {
+      id: "sm-01",
+      name: "Áo Sơ Mi Oxford Tay Dài",
+      category: "so-mi",
+      price: 429000,
+      oldPrice: 490000,
+      badge: "-12%",
+      badgeType: "sale",
+      colors: ["Trắng", "Xanh Nhạt", "Be"],
+      sizes: ["S", "M", "L", "XL"],
+      image: "https://images.unsplash.com/photo-1596755094514-f87e34085b2c?auto=format&fit=crop&w=700&q=80",
+      description:
+        "Sơ mi vải Oxford mềm nhẹ, ít nhăn, đường may tỉ mỉ. Phù hợp mặc công sở hoặc khoác ngoài áo thun.",
+    },
+    {
+      id: "sm-02",
+      name: "Áo Sơ Mi Linen Cổ Cuba",
+      category: "so-mi",
+      price: 389000,
+      oldPrice: null,
+      badge: "Mới",
+      badgeType: "default",
+      colors: ["Kem", "Trắng", "Đen"],
+      sizes: ["S", "M", "L"],
+      image: "https://images.unsplash.com/photo-1602810318383-e386cc2a3ccf?auto=format&fit=crop&w=700&q=80",
+      description:
+        "Chất vải linen pha cotton mát nhẹ, cổ Cuba phóng khoáng, lý tưởng cho thời tiết nắng ấm và du lịch.",
+    },
+    {
+      id: "sm-03",
+      name: "Áo Sơ Mi Flannel Kẻ Sọc",
+      category: "so-mi",
+      price: 449000,
+      oldPrice: 520000,
+      badge: "Hot",
+      badgeType: "sale",
+      colors: ["Đen Trắng", "Xanh Rêu"],
+      sizes: ["M", "L", "XL"],
+      image: "https://images.unsplash.com/photo-1589310243389-96a5483213a8?auto=format&fit=crop&w=700&q=80",
+      description:
+        "Vải flannel chải bông mềm mịn, giữ ấm vừa phải, dễ phối layer theo phong cách đường phố hiện đại.",
+    },
+    {
+      id: "q-01",
+      name: "Quần Jeans Ống Đứng Straight Fit",
+      category: "quan",
+      price: 549000,
+      oldPrice: 650000,
+      badge: "-15%",
+      badgeType: "sale",
+      colors: ["Xanh Classic", "Đen Wash"],
+      sizes: ["29", "30", "31", "32", "34"],
+      image: "https://images.unsplash.com/photo-1542272604-787c3835535d?auto=format&fit=crop&w=700&q=80",
+      description:
+        "Denim 12oz bền bỉ, phom ống đứng tôn dáng và che khuyết điểm tốt, phù hợp nhiều vóc dáng.",
+    },
+    {
+      id: "q-02",
+      name: "Quần Tây Ống Suông Xếp Ly",
+      category: "quan",
+      price: 479000,
+      oldPrice: null,
+      badge: "Best Seller",
+      badgeType: "default",
+      colors: ["Đen", "Xám Chì", "Be"],
+      sizes: ["29", "30", "31", "32"],
+      image: "https://images.unsplash.com/photo-1473966968600-fa801b869a1a?auto=format&fit=crop&w=700&q=80",
+      description:
+        "Vải tuyết mưa cao cấp rủ đẹp, không nhăn nhàu, xếp ly tinh tế mang lại vẻ thanh lịch cho cả ngày dài.",
+    },
+    {
+      id: "q-03",
+      name: "Quần Short Kaki Co Giãn",
+      category: "quan",
+      price: 299000,
+      oldPrice: 350000,
+      badge: "-14%",
+      badgeType: "sale",
+      colors: ["Be", "Xanh Rêu", "Đen"],
+      sizes: ["M", "L", "XL"],
+      image: "https://images.unsplash.com/photo-1591195853828-11db59a44f6b?auto=format&fit=crop&w=700&q=80",
+      description:
+        "Kaki cotton pha spandex co giãn nhẹ, dài trên gối gọn gàng, thoải mái khi vận động hàng ngày.",
+    },
+    {
+      id: "ak-01",
+      name: "Áo Khoác Bomber Dù Chống Gió",
+      category: "ao-khoac",
+      price: 649000,
+      oldPrice: 780000,
+      badge: "-17%",
+      badgeType: "sale",
+      colors: ["Đen", "Xanh Rêu"],
+      sizes: ["M", "L", "XL"],
+      image: "https://images.unsplash.com/photo-1551028719-00167b16eac5?auto=format&fit=crop&w=700&q=80",
+      description:
+        "Lớp ngoài vải dù trượt nước nhẹ, lót lưới thoáng khí, khóa kéo kim loại chắc chắn và túi trong tiện lợi.",
+    },
+    {
+      id: "ak-02",
+      name: "Áo Khoác Hoodie Nỉ Bông Heavyweight",
+      category: "ao-khoac",
+      price: 529000,
+      oldPrice: null,
+      badge: "Mới",
+      badgeType: "default",
+      colors: ["Xám Tiêu", "Đen", "Kem"],
+      sizes: ["M", "L", "XL"],
+      image: "https://images.unsplash.com/photo-1556821840-3a63f95609a7?auto=format&fit=crop&w=700&q=80",
+      description:
+        "Nỉ bông 380GSM giữ ấm tốt, mũ 2 lớp đứng phom và bo tay co giãn không bai dão.",
+    },
+    {
+      id: "ak-03",
+      name: "Áo Khoác Denim Trucker Jacket",
+      category: "ao-khoac",
+      price: 699000,
+      oldPrice: 790000,
+      badge: "Hot",
+      badgeType: "sale",
+      colors: ["Xanh Indigo", "Đen"],
+      sizes: ["S", "M", "L", "XL"],
+      image: "https://images.unsplash.com/photo-1523205771623-e0faa4d2813d?auto=format&fit=crop&w=700&q=80",
+      description:
+        "Thiết kế trucker kinh điển với chất denim dày dặn, cúc kim loại dập nổi, mặc quanh năm không lỗi mốt.",
+    },
+  ];
+
+  // ====== STATE ======
+  const state = {
+    category: "all",
+    search: "",
+    sort: "featured",
+    promoCode: null,
+    cart: [],
+    user: null,
+    pendingCheckoutAfterLogin: false,
+    modalProduct: null,
+    modalColor: "",
+    modalSize: "",
+    modalQty: 1,
+  };
+
+  // ====== HELPERS ======
+  const $ = (id) => document.getElementById(id);
+
+  function formatVND(amount) {
+    return amount.toLocaleString("vi-VN") + "đ";
+  }
+
+  function escapeHTML(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function showToast(message) {
+    const container = $("toastContainer");
+    const toast = document.createElement("div");
+    toast.className = "toast";
+    toast.textContent = message;
+    container.appendChild(toast);
+    setTimeout(() => {
+      toast.style.opacity = "0";
+      toast.style.transform = "translateY(8px)";
+      toast.style.transition = "0.2s ease";
+      setTimeout(() => toast.remove(), 220);
+    }, 2600);
+  }
+
+  // ====== LOCALSTORAGE DATA ======
+  function getUsers() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEYS.USERS);
+      const users = raw ? JSON.parse(raw) : [];
+      if (!users.some((u) => u.email === "demo@dongphucdinh.name.vn")) {
+        users.push({
+          id: "u-demo",
+          name: "Khách Hàng Demo",
+          email: "demo@dongphucdinh.name.vn",
+          password: btoa("123456"),
+        });
+        localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
+      }
+      return users;
+    } catch {
+      return [];
+    }
+  }
+
+  function saveUsers(users) {
+    localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
+  }
+
+  function loadSession() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEYS.SESSION);
+      state.user = raw ? JSON.parse(raw) : null;
+    } catch {
+      state.user = null;
+    }
+  }
+
+  function saveSession(user) {
+    state.user = user;
+    if (user) {
+      localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(user));
+    } else {
+      localStorage.removeItem(STORAGE_KEYS.SESSION);
+    }
+  }
+
+  function loadCart() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEYS.CART);
+      state.cart = raw ? JSON.parse(raw) : [];
+    } catch {
+      state.cart = [];
+    }
+  }
+
+  function saveCart() {
+    localStorage.setItem(STORAGE_KEYS.CART, JSON.stringify(state.cart));
+  }
+
+  function getOrders() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEYS.ORDERS);
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function saveOrders(orders) {
+    localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(orders));
+  }
+
+  // ====== RENDER AUTH AREA ======
+  function renderAuthArea() {
+    const authArea = $("authArea");
+    const heroLoginBtn = $("heroLoginBtn");
+
+    if (!state.user) {
+      authArea.innerHTML = `
+        <button class="btn-icon-text" id="openAuthBtn" type="button">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path>
+            <circle cx="12" cy="7" r="4"></circle>
+          </svg>
+          <span>Đăng nhập</span>
+        </button>
+      `;
+      $("openAuthBtn").addEventListener("click", () => openAuthModal("login"));
+      if (heroLoginBtn) {
+        heroLoginBtn.textContent = "Đăng nhập thành viên";
+      }
+      return;
+    }
+
+    const initials = state.user.name
+      .trim()
+      .split(/\s+/)
+      .slice(-2)
+      .map((w) => w[0]?.toUpperCase() || "")
+      .join("");
+
+    authArea.innerHTML = `
+      <div class="user-menu">
+        <button class="user-avatar-btn" id="userMenuToggle" type="button">
+          <span class="user-avatar">${escapeHTML(initials || "U")}</span>
+          <span>${escapeHTML(state.user.name.split(" ").slice(-1)[0])}</span>
+        </button>
+        <div class="user-dropdown hidden" id="userDropdown">
+          <div class="user-dropdown-header">
+            <strong>${escapeHTML(state.user.name)}</strong>
+            <span>${escapeHTML(state.user.email)}</span>
+          </div>
+          <button class="dropdown-item" id="openOrdersBtn" type="button">Đơn hàng của tôi</button>
+          <button class="dropdown-item danger" id="logoutBtn" type="button">Đăng xuất</button>
+        </div>
+      </div>
+    `;
+
+    if (heroLoginBtn) {
+      heroLoginBtn.textContent = "Xem đơn hàng của tôi";
+    }
+
+    const toggleBtn = $("userMenuToggle");
+    const dropdown = $("userDropdown");
+
+    toggleBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      dropdown.classList.toggle("hidden");
+    });
+
+    $("openOrdersBtn").addEventListener("click", () => {
+      dropdown.classList.add("hidden");
+      openOrdersModal();
+    });
+
+    $("logoutBtn").addEventListener("click", () => {
+      saveSession(null);
+      renderAuthArea();
+      showToast("Đã đăng xuất tài khoản.");
+    });
+  }
+
+  // ====== RENDER PRODUCTS ======
+  function getFilteredProducts() {
+    const q = state.search.trim().toLowerCase();
+    let list = PRODUCTS.filter((p) => {
+      const matchCat = state.category === "all" || p.category === state.category;
+      const matchSearch =
+        !q ||
+        p.name.toLowerCase().includes(q) ||
+        p.description.toLowerCase().includes(q) ||
+        CATEGORY_LABELS[p.category].toLowerCase().includes(q);
+      return matchCat && matchSearch;
+    });
+
+    if (state.sort === "price-asc") {
+      list = [...list].sort((a, b) => a.price - b.price);
+    } else if (state.sort === "price-desc") {
+      list = [...list].sort((a, b) => b.price - a.price);
+    } else if (state.sort === "name-asc") {
+      list = [...list].sort((a, b) => a.name.localeCompare(b.name, "vi"));
+    }
+    return list;
+  }
+
+  function renderProducts() {
+    const grid = $("productGrid");
+    const emptyState = $("emptyState");
+    const list = getFilteredProducts();
+
+    $("catalogTitle").textContent = CATEGORY_LABELS[state.category] || "Sản phẩm";
+    $("catalogCount").textContent = `Hiển thị ${list.length} sản phẩm`;
+
+    if (list.length === 0) {
+      grid.innerHTML = "";
+      emptyState.classList.remove("hidden");
+      return;
+    }
+
+    emptyState.classList.add("hidden");
+    grid.innerHTML = list
+      .map(
+        (p) => `
+      <article class="product-card" data-id="${p.id}">
+        <div class="product-thumb" data-action="detail" data-id="${p.id}">
+          <img src="${p.image}" alt="${escapeHTML(p.name)}" loading="lazy" />
+          ${
+            p.badge
+              ? `<span class="product-badge ${p.badgeType === "sale" ? "sale" : ""}">${escapeHTML(
+                  p.badge
+                )}</span>`
+              : ""
+          }
+        </div>
+        <div class="product-body">
+          <span class="product-cat">${escapeHTML(CATEGORY_LABELS[p.category])}</span>
+          <h3 class="product-name" data-action="detail" data-id="${p.id}">${escapeHTML(p.name)}</h3>
+          <div class="product-price-row">
+            <span class="price-current">${formatVND(p.price)}</span>
+            ${p.oldPrice ? `<span class="price-old">${formatVND(p.oldPrice)}</span>` : ""}
+          </div>
+          <div class="product-card-footer">
+            <button type="button" class="btn btn-outline btn-full" data-action="detail" data-id="${p.id}">
+              Xem chi tiết
+            </button>
+            <button type="button" class="btn btn-primary" data-action="quick-add" data-id="${p.id}" title="Thêm nhanh">
+              + Giỏ
+            </button>
+          </div>
+        </div>
+      </article>
+    `
+      )
+      .join("");
+  }
+
+  // ====== CART LOGIC ======
+  function getCartTotals() {
+    const subtotal = state.cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+    const discount = state.promoCode === "GIAM10" ? Math.round(subtotal * 0.1) : 0;
+    const afterDiscount = Math.max(0, subtotal - discount);
+    const shipping = afterDiscount === 0 || afterDiscount >= 500000 ? 0 : 30000;
+    const total = afterDiscount + shipping;
+    const count = state.cart.reduce((sum, item) => sum + item.qty, 0);
+    return { subtotal, discount, shipping, total, count };
+  }
+
+  function addToCart(product, color, size, qty = 1) {
+    const key = `${product.id}__${color}__${size}`;
+    const existing = state.cart.find((item) => item.key === key);
+    if (existing) {
+      existing.qty += qty;
+    } else {
+      state.cart.push({
+        key,
+        id: product.id,
+        name: product.name,
+        price: product.price,
+        image: product.image,
+        color,
+        size,
+        qty,
+      });
+    }
+    saveCart();
+    renderCart();
+    showToast(`Đã thêm "${product.name}" (${size}) vào giỏ hàng.`);
+  }
+
+  function updateCartQty(key, delta) {
+    const item = state.cart.find((i) => i.key === key);
+    if (!item) return;
+    item.qty += delta;
+    if (item.qty <= 0) {
+      state.cart = state.cart.filter((i) => i.key !== key);
+    }
+    saveCart();
+    renderCart();
+  }
+
+  function removeCartItem(key) {
+    state.cart = state.cart.filter((i) => i.key !== key);
+    saveCart();
+    renderCart();
+  }
+
+  function renderCart() {
+    const { subtotal, discount, shipping, total, count } = getCartTotals();
+    $("cartBadge").textContent = count;
+    $("drawerCartCount").textContent = count;
+
+    const listEl = $("cartItems");
+    const footerEl = $("cartFooter");
+
+    if (state.cart.length === 0) {
+      listEl.innerHTML = `
+        <div class="cart-empty">
+          <p>Giỏ hàng của bạn đang trống.</p>
+          <button type="button" class="btn btn-outline btn-sm" id="continueShopBtn">Tiếp tục mua sắm</button>
+        </div>
+      `;
+      footerEl.classList.add("hidden");
+      $("continueShopBtn")?.addEventListener("click", closeAllOverlays);
+      return;
+    }
+
+    footerEl.classList.remove("hidden");
+    listEl.innerHTML = state.cart
+      .map(
+        (item) => `
+      <div class="cart-item">
+        <img src="${item.image}" alt="${escapeHTML(item.name)}" />
+        <div>
+          <h4 class="cart-item-title">${escapeHTML(item.name)}</h4>
+          <div class="cart-item-meta">Màu: ${escapeHTML(item.color)} · Size: ${escapeHTML(item.size)}</div>
+          <div class="cart-item-meta"><strong>${formatVND(item.price)}</strong></div>
+          <div class="cart-item-bottom">
+            <div class="qty-control">
+              <button type="button" data-cart-dec="${escapeHTML(item.key)}">−</button>
+              <span>${item.qty}</span>
+              <button type="button" data-cart-inc="${escapeHTML(item.key)}">+</button>
+            </div>
+            <button type="button" class="remove-btn" data-cart-del="${escapeHTML(item.key)}">Xóa</button>
+          </div>
+        </div>
+      </div>
+    `
+      )
+      .join("");
+
+    $("cartSubtotal").textContent = formatVND(subtotal);
+    $("cartShipping").textContent = shipping === 0 ? "Miễn phí" : formatVND(shipping);
+    $("cartTotal").textContent = formatVND(total);
+
+    const discountRow = $("discountRow");
+    if (discount > 0) {
+      discountRow.classList.remove("hidden");
+      $("discountCodeLabel").textContent = state.promoCode;
+      $("cartDiscount").textContent = `-${formatVND(discount)}`;
+    } else {
+      discountRow.classList.add("hidden");
+    }
+  }
+
+  // ====== OVERLAYS / MODALS ======
+  function closeAllOverlays() {
+    $("backdrop").classList.add("hidden");
+    $("cartDrawer").classList.add("hidden");
+    $("productModal").classList.add("hidden");
+    $("authModal").classList.add("hidden");
+    $("checkoutModal").classList.add("hidden");
+    $("ordersModal").classList.add("hidden");
+    document.body.style.overflow = "";
+  }
+
+  function openCartDrawer() {
+    closeAllOverlays();
+    $("backdrop").classList.remove("hidden");
+    $("cartDrawer").classList.remove("hidden");
+    document.body.style.overflow = "hidden";
+  }
+
+  function openProductModal(productId) {
+    const product = PRODUCTS.find((p) => p.id === productId);
+    if (!product) return;
+
+    state.modalProduct = product;
+    state.modalColor = product.colors[0];
+    state.modalSize = product.sizes[0];
+    state.modalQty = 1;
+
+    $("modalProductImg").src = product.image;
+    $("modalProductImg").alt = product.name;
+    $("modalProductCat").textContent = CATEGORY_LABELS[product.category];
+    $("modalProductName").textContent = product.name;
+    $("modalProductPrice").textContent = formatVND(product.price);
+    $("modalProductOldPrice").textContent = product.oldPrice ? formatVND(product.oldPrice) : "";
+    $("modalProductDesc").textContent = product.description;
+    $("modalQtyVal").textContent = "1";
+
+    renderModalOptions();
+
+    closeAllOverlays();
+    $("backdrop").classList.remove("hidden");
+    $("productModal").classList.remove("hidden");
+    document.body.style.overflow = "hidden";
+  }
+
+  function renderModalOptions() {
+    const p = state.modalProduct;
+    if (!p) return;
+
+    $("selectedColorLabel").textContent = state.modalColor;
+    $("selectedSizeLabel").textContent = state.modalSize;
+
+    $("modalColorOptions").innerHTML = p.colors
+      .map(
+        (c) =>
+          `<button type="button" class="pill-btn ${
+            c === state.modalColor ? "active" : ""
+          }" data-pick-color="${escapeHTML(c)}">${escapeHTML(c)}</button>`
+      )
+      .join("");
+
+    $("modalSizeOptions").innerHTML = p.sizes
+      .map(
+        (s) =>
+          `<button type="button" class="pill-btn ${
+            s === state.modalSize ? "active" : ""
+          }" data-pick-size="${escapeHTML(s)}">${escapeHTML(s)}</button>`
+      )
+      .join("");
+  }
+
+  function openAuthModal(tab = "login") {
+    closeAllOverlays();
+    switchAuthTab(tab);
+    $("loginError").classList.add("hidden");
+    $("registerError").classList.add("hidden");
+    $("backdrop").classList.remove("hidden");
+    $("authModal").classList.remove("hidden");
+    document.body.style.overflow = "hidden";
+  }
+
+  function switchAuthTab(tab) {
+    document.querySelectorAll(".auth-tab").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.authTab === tab);
+    });
+    if (tab === "login") {
+      $("loginForm").classList.remove("hidden");
+      $("registerForm").classList.add("hidden");
+      $("authModalTitle").textContent = "Chào mừng trở lại";
+      $("authModalSubtitle").textContent = "Đăng nhập để đặt hàng và theo dõi đơn hàng của bạn.";
+    } else {
+      $("loginForm").classList.add("hidden");
+      $("registerForm").classList.remove("hidden");
+      $("authModalTitle").textContent = "Tạo tài khoản mới";
+      $("authModalSubtitle").textContent = "Đăng ký nhanh trong 10 giây để mua sắm tiện lợi hơn.";
+    }
+  }
+
+  function openCheckoutModal() {
+    if (!state.user) {
+      state.pendingCheckoutAfterLogin = true;
+      openAuthModal("login");
+      showToast("Vui lòng đăng nhập để tiến hành đặt hàng.");
+      return;
+    }
+
+    const { total, count } = getCartTotals();
+    if (count === 0) {
+      showToast("Giỏ hàng đang trống.");
+      return;
+    }
+
+    $("shipName").value = state.user.name || "";
+    $("checkoutItemCount").textContent = `${count} sản phẩm`;
+    $("checkoutTotal").textContent = formatVND(total);
+
+    closeAllOverlays();
+    $("backdrop").classList.remove("hidden");
+    $("checkoutModal").classList.remove("hidden");
+    document.body.style.overflow = "hidden";
+  }
+
+  function openOrdersModal() {
+    if (!state.user) {
+      openAuthModal("login");
+      return;
+    }
+
+    const allOrders = getOrders();
+    const myOrders = allOrders.filter((o) => o.userEmail === state.user.email);
+
+    $("ordersUserInfo").textContent = `Tài khoản: ${state.user.name} (${state.user.email})`;
+
+    if (myOrders.length === 0) {
+      $("ordersList").innerHTML = `
+        <div class="cart-empty">
+          <p>Bạn chưa có đơn hàng nào.</p>
+        </div>
+      `;
+    } else {
+      $("ordersList").innerHTML = myOrders
+        .map(
+          (o) => `
+        <div class="order-card">
+          <div class="order-card-top">
+            <strong>#${escapeHTML(o.id)}</strong>
+            <span class="order-status">${escapeHTML(o.status)}</span>
+          </div>
+          <div class="order-card-items">
+            ${o.items
+              .map((i) => `${escapeHTML(i.name)} (${escapeHTML(i.color)}, ${escapeHTML(i.size)}) × ${i.qty}`)
+              .join("<br/>")}
+          </div>
+          <div class="order-card-bottom">
+            <span>${escapeHTML(o.createdAt)} · ${escapeHTML(o.payment)}</span>
+            <strong>${formatVND(o.total)}</strong>
+          </div>
+        </div>
+      `
+        )
+        .join("");
+    }
+
+    closeAllOverlays();
+    $("backdrop").classList.remove("hidden");
+    $("ordersModal").classList.remove("hidden");
+    document.body.style.overflow = "hidden";
+  }
+
+  // ====== CATEGORY SYNC ======
+  function setCategory(cat) {
+    state.category = cat;
+    document.querySelectorAll(".nav-link").forEach((el) => {
+      el.classList.toggle("active", el.dataset.category === cat);
+    });
+    document.querySelectorAll("#mobileCategories .chip").forEach((el) => {
+      el.classList.toggle("active", el.dataset.category === cat);
+    });
+    renderProducts();
+  }
+
+  // ====== EVENT LISTENERS ======
+  function bindEvents() {
+    // Logo reset
+    $("logoBtn").addEventListener("click", (e) => {
+      e.preventDefault();
+      state.search = "";
+      $("searchInput").value = "";
+      setCategory("all");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    // Category buttons (desktop & mobile)
+    document.querySelectorAll(".nav-link, #mobileCategories .chip").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        setCategory(btn.dataset.category);
+        $("catalog").scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
+
+    // Footer category links
+    document.querySelectorAll("[data-footer-cat]").forEach((link) => {
+      link.addEventListener("click", () => {
+        setCategory(link.dataset.footerCat);
+      });
+    });
+
+    // Search & Sort
+    $("searchInput").addEventListener("input", (e) => {
+      state.search = e.target.value;
+      renderProducts();
+    });
+
+    $("sortSelect").addEventListener("change", (e) => {
+      state.sort = e.target.value;
+      renderProducts();
+    });
+
+    $("resetFilterBtn").addEventListener("click", () => {
+      state.search = "";
+      $("searchInput").value = "";
+      setCategory("all");
+    });
+
+    // Hero login / orders button
+    $("heroLoginBtn").addEventListener("click", () => {
+      if (state.user) {
+        openOrdersModal();
+      } else {
+        openAuthModal("login");
+      }
+    });
+
+    // Product grid delegation
+    $("productGrid").addEventListener("click", (e) => {
+      const target = e.target.closest("[data-action]");
+      if (!target) return;
+      const id = target.dataset.id;
+      const action = target.dataset.action;
+
+      if (action === "detail") {
+        openProductModal(id);
+      } else if (action === "quick-add") {
+        const product = PRODUCTS.find((p) => p.id === id);
+        if (product) {
+          addToCart(product, product.colors[0], product.sizes[0], 1);
+        }
+      }
+    });
+
+    // Product modal options & add
+    $("modalColorOptions").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-pick-color]");
+      if (!btn) return;
+      state.modalColor = btn.dataset.pickColor;
+      renderModalOptions();
+    });
+
+    $("modalSizeOptions").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-pick-size]");
+      if (!btn) return;
+      state.modalSize = btn.dataset.pickSize;
+      renderModalOptions();
+    });
+
+    $("modalQtyMinus").addEventListener("click", () => {
+      if (state.modalQty > 1) {
+        state.modalQty -= 1;
+        $("modalQtyVal").textContent = state.modalQty;
+      }
+    });
+
+    $("modalQtyPlus").addEventListener("click", () => {
+      state.modalQty += 1;
+      $("modalQtyVal").textContent = state.modalQty;
+    });
+
+    $("modalAddToCartBtn").addEventListener("click", () => {
+      if (!state.modalProduct) return;
+      addToCart(state.modalProduct, state.modalColor, state.modalSize, state.modalQty);
+      closeAllOverlays();
+      openCartDrawer();
+    });
+
+    // Cart Drawer
+    $("openCartBtn").addEventListener("click", openCartDrawer);
+    $("closeCartBtn").addEventListener("click", closeAllOverlays);
+
+    $("cartItems").addEventListener("click", (e) => {
+      const dec = e.target.closest("[data-cart-dec]");
+      const inc = e.target.closest("[data-cart-inc]");
+      const del = e.target.closest("[data-cart-del]");
+      if (dec) updateCartQty(dec.dataset.cartDec, -1);
+      if (inc) updateCartQty(inc.dataset.cartInc, 1);
+      if (del) removeCartItem(del.dataset.cartDel);
+    });
+
+    $("applyPromoBtn").addEventListener("click", () => {
+      const code = $("promoInput").value.trim().toUpperCase();
+      if (code === "GIAM10") {
+        state.promoCode = "GIAM10";
+        renderCart();
+        showToast("Áp dụng mã GIAM10 thành công (-10%)!");
+      } else {
+        state.promoCode = null;
+        renderCart();
+        showToast("Mã giảm giá không hợp lệ. Hãy thử: GIAM10");
+      }
+    });
+
+    $("checkoutBtn").addEventListener("click", openCheckoutModal);
+
+    // Close modals & backdrop
+    $("backdrop").addEventListener("click", closeAllOverlays);
+    $("closeProductModal").addEventListener("click", closeAllOverlays);
+    $("closeAuthModal").addEventListener("click", closeAllOverlays);
+    $("closeCheckoutModal").addEventListener("click", closeAllOverlays);
+    $("closeOrdersModal").addEventListener("click", closeAllOverlays);
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeAllOverlays();
+    });
+
+    document.addEventListener("click", () => {
+      const dropdown = $("userDropdown");
+      if (dropdown && !dropdown.classList.contains("hidden")) {
+        dropdown.classList.add("hidden");
+      }
+    });
+
+    // Auth Tabs
+    document.querySelectorAll(".auth-tab").forEach((tabBtn) => {
+      tabBtn.addEventListener("click", () => switchAuthTab(tabBtn.dataset.authTab));
+    });
+
+    // Demo fill
+    $("fillDemoBtn").addEventListener("click", () => {
+      $("loginEmail").value = "demo@dongphucdinh.name.vn";
+      $("loginPassword").value = "123456";
+    });
+
+    // Login Submit
+    $("loginForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const email = $("loginEmail").value.trim().toLowerCase();
+      const password = $("loginPassword").value;
+      const errEl = $("loginError");
+
+      const users = getUsers();
+      const found = users.find((u) => u.email === email && u.password === btoa(password));
+
+      if (!found) {
+        errEl.textContent = "Email hoặc mật khẩu không đúng. Vui lòng kiểm tra lại.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      errEl.classList.add("hidden");
+      saveSession({ id: found.id, name: found.name, email: found.email });
+      renderAuthArea();
+      $("loginForm").reset();
+      showToast(`Xin chào, ${found.name}!`);
+
+      if (state.pendingCheckoutAfterLogin) {
+        state.pendingCheckoutAfterLogin = false;
+        openCheckoutModal();
+      } else {
+        closeAllOverlays();
+      }
+    });
+
+    // Register Submit
+    $("registerForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = $("regName").value.trim();
+      const email = $("regEmail").value.trim().toLowerCase();
+      const password = $("regPassword").value;
+      const errEl = $("registerError");
+
+      if (name.length < 2) {
+        errEl.textContent = "Vui lòng nhập họ tên hợp lệ.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      const users = getUsers();
+      if (users.some((u) => u.email === email)) {
+        errEl.textContent = "Email này đã được đăng ký. Vui lòng đăng nhập.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+
+      const newUser = {
+        id: "u-" + Date.now(),
+        name,
+        email,
+        password: btoa(password),
+      };
+      users.push(newUser);
+      saveUsers(users);
+      saveSession({ id: newUser.id, name: newUser.name, email: newUser.email });
+      renderAuthArea();
+      $("registerForm").reset();
+      errEl.classList.add("hidden");
+      showToast(`Đăng ký thành công! Chào mừng ${name}.`);
+
+      if (state.pendingCheckoutAfterLogin) {
+        state.pendingCheckoutAfterLogin = false;
+        openCheckoutModal();
+      } else {
+        closeAllOverlays();
+      }
+    });
+
+    // Checkout Submit
+    $("checkoutForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const { total } = getCartTotals();
+      const newOrder = {
+        id: "DH" + String(Date.now()).slice(-6),
+        userEmail: state.user.email,
+        recipient: $("shipName").value.trim(),
+        phone: $("shipPhone").value.trim(),
+        address: $("shipAddress").value.trim(),
+        payment: $("shipPayment").value,
+        items: [...state.cart],
+        total,
+        status: "Đã xác nhận",
+        createdAt: new Date().toLocaleString("vi-VN"),
+      };
+
+      const orders = getOrders();
+      orders.unshift(newOrder);
+      saveOrders(orders);
+
+      state.cart = [];
+      state.promoCode = null;
+      saveCart();
+      renderCart();
+      $("checkoutForm").reset();
+
+      showToast(`Đặt hàng thành công! Mã đơn #${newOrder.id}`);
+      openOrdersModal();
+    });
+  }
+
+  // ====== INIT ======
+  function init() {
+    getUsers(); // ensure demo account exists
+    loadSession();
+    loadCart();
+    renderAuthArea();
+    renderProducts();
+    renderCart();
+    bindEvents();
+  }
+
+  init();
+})();
