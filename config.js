@@ -17,6 +17,9 @@ window.DINHSTORE_CONFIG = {
     measurementId: "G-773H7D5H0L",
   },
 
+  // Danh sách email chủ shop được phép truy cập trang quản trị /admin.html
+  adminEmails: ["dinhphucdong2006@gmail.com"],
+
   // Thông tin nhận chuyển khoản VietQR (https://vietqr.io)
   // Mã ngân hàng phổ biến: MB, VCB, TCB, ACB, BIDV, VTB (VietinBank), TPB, VPB, VIB, SHB, MBBank...
   vietqr: {

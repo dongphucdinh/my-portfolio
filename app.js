@@ -192,6 +192,7 @@
   // ====== STATE ======
   const APP_CONFIG = window.DINHSTORE_CONFIG || {};
   let firebaseAuth = null;
+  let firebaseDb = null;
 
   const state = {
     category: "all",
@@ -229,6 +230,9 @@
         window.firebase.initializeApp(APP_CONFIG.firebase);
       }
       firebaseAuth = window.firebase.auth();
+      if (typeof window.firebase.firestore === "function") {
+        firebaseDb = window.firebase.firestore();
+      }
       firebaseAuth.onAuthStateChanged((fbUser) => {
         if (fbUser) {
           saveSession({
@@ -439,6 +443,11 @@
       ? `<img src="${escapeHTML(state.user.photoURL)}" alt="${escapeHTML(state.user.name)}" referrerpolicy="no-referrer" />`
       : escapeHTML(initials || "U");
 
+    const isAdmin =
+      state.user.provider === "google" &&
+      Array.isArray(APP_CONFIG.adminEmails) &&
+      APP_CONFIG.adminEmails.includes((state.user.email || "").toLowerCase());
+
     authArea.innerHTML = `
       <div class="user-menu">
         <button class="user-avatar-btn" id="userMenuToggle" type="button">
@@ -450,6 +459,11 @@
             <strong>${escapeHTML(state.user.name)}</strong>
             <span>${escapeHTML(state.user.email)}</span>
           </div>
+          ${
+            isAdmin
+              ? `<a class="dropdown-item" href="admin.html" style="display:block;font-weight:600;color:var(--accent);">Quản lý đơn hàng (Admin)</a>`
+              : ""
+          }
           <button class="dropdown-item" id="openOrdersBtn" type="button">Đơn hàng của tôi</button>
           <button class="dropdown-item danger" id="logoutBtn" type="button">Đăng xuất</button>
         </div>
@@ -848,41 +862,64 @@
     }
   }
 
-  function openOrdersModal() {
-    if (!state.user) {
-      openAuthModal("login");
-      return;
+  async function saveOrderToCloud(order) {
+    if (!firebaseDb) return;
+    try {
+      await firebaseDb.collection("orders").doc(order.id).set(order);
+    } catch (err) {
+      console.warn("Firestore save order warning:", err);
     }
+  }
 
-    const allOrders = getOrders();
-    const myOrders = allOrders.filter((o) => o.userEmail === state.user.email);
+  async function updateOrderStatusInCloud(orderId, status) {
+    if (!firebaseDb) return;
+    try {
+      await firebaseDb.collection("orders").doc(orderId).update({ status });
+    } catch (err) {
+      console.warn("Firestore update order warning:", err);
+    }
+  }
 
-    $("ordersUserInfo").textContent = `Tài khoản: ${state.user.name} (${state.user.email})`;
+  async function fetchMyOrdersFromCloud(email) {
+    if (!firebaseDb || !firebaseAuth?.currentUser) return null;
+    try {
+      const snap = await firebaseDb.collection("orders").where("userEmail", "==", email).get();
+      const cloudOrders = snap.docs.map((doc) => ({ id: doc.id, ...doc.data() }));
+      cloudOrders.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+      return cloudOrders;
+    } catch (err) {
+      console.warn("Firestore fetch orders warning:", err);
+      return null;
+    }
+  }
 
+  function renderOrdersListHTML(myOrders) {
     if (myOrders.length === 0) {
-      $("ordersList").innerHTML = `
+      return `
         <div class="cart-empty">
           <p>Bạn chưa có đơn hàng nào.</p>
         </div>
       `;
-    } else {
-      $("ordersList").innerHTML = myOrders
-        .map((o) => {
-          const isPendingQr = o.payment === "VietQR" && o.status === "Chờ thanh toán";
-          return `
+    }
+
+    return myOrders
+      .map((o) => {
+        const isPendingQr = o.payment === "VietQR" && o.status === "Chờ thanh toán";
+        const isWarning = o.status === "Chờ thanh toán" || o.status === "Chờ xác nhận thanh toán";
+        return `
         <div class="order-card">
           <div class="order-card-top">
             <strong>#${escapeHTML(o.id)}</strong>
-            <span class="order-status ${isPendingQr ? "pending" : ""}">${escapeHTML(o.status)}</span>
+            <span class="order-status ${isWarning ? "pending" : ""}">${escapeHTML(o.status)}</span>
           </div>
           <div class="order-card-items">
-            ${o.items
+            ${(o.items || [])
               .map((i) => `${escapeHTML(i.name)} (${escapeHTML(i.color)}, ${escapeHTML(i.size)}) × ${i.qty}`)
               .join("<br/>")}
           </div>
           <div class="order-card-bottom">
-            <span>${escapeHTML(o.createdAt)} · ${escapeHTML(o.payment)}</span>
-            <strong>${formatVND(o.total)}</strong>
+            <span>${escapeHTML(o.createdAt || "")} · ${escapeHTML(o.payment || "")}</span>
+            <strong>${formatVND(o.total || 0)}</strong>
           </div>
           ${
             isPendingQr
@@ -893,14 +930,36 @@
           }
         </div>
       `;
-        })
-        .join("");
+      })
+      .join("");
+  }
+
+  async function openOrdersModal() {
+    if (!state.user) {
+      openAuthModal("login");
+      return;
     }
+
+    const localOrders = getOrders().filter((o) => o.userEmail === state.user.email);
+    $("ordersUserInfo").textContent = `Tài khoản: ${state.user.name} (${state.user.email})`;
+    $("ordersList").innerHTML = renderOrdersListHTML(localOrders);
 
     closeAllOverlays();
     $("backdrop").classList.remove("hidden");
     $("ordersModal").classList.remove("hidden");
     document.body.style.overflow = "hidden";
+
+    // Sync latest order statuses from Firestore if signed in with Google
+    const cloudOrders = await fetchMyOrdersFromCloud(state.user.email);
+    if (cloudOrders && cloudOrders.length > 0) {
+      const mergedMap = new Map();
+      localOrders.forEach((o) => mergedMap.set(o.id, o));
+      cloudOrders.forEach((o) => mergedMap.set(o.id, o));
+      const merged = Array.from(mergedMap.values()).sort(
+        (a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0)
+      );
+      $("ordersList").innerHTML = renderOrdersListHTML(merged);
+    }
   }
 
   // ====== CATEGORY SYNC ======
@@ -1075,13 +1134,14 @@
       openOrdersModal();
     });
 
-    $("vietqrConfirmBtn").addEventListener("click", () => {
+    $("vietqrConfirmBtn").addEventListener("click", async () => {
       const orders = getOrders();
       const target = orders.find((o) => o.id === state.activeQrOrderId);
       if (target) {
         target.status = "Chờ xác nhận thanh toán";
         saveOrders(orders);
       }
+      await updateOrderStatusInCloud(state.activeQrOrderId, "Chờ xác nhận thanh toán");
       showToast(`Đã ghi nhận chuyển khoản cho đơn #${state.activeQrOrderId}!`);
       openOrdersModal();
     });
@@ -1190,13 +1250,14 @@
     });
 
     // Checkout Submit
-    $("checkoutForm").addEventListener("submit", (e) => {
+    $("checkoutForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const { total } = getCartTotals();
       const paymentMethod = $("shipPayment").value;
       const newOrder = {
         id: "DH" + String(Date.now()).slice(-6),
         userEmail: state.user.email,
+        userUid: firebaseAuth?.currentUser?.uid || null,
         recipient: $("shipName").value.trim(),
         phone: $("shipPhone").value.trim(),
         address: $("shipAddress").value.trim(),
@@ -1205,11 +1266,13 @@
         total,
         status: paymentMethod === "VietQR" ? "Chờ thanh toán" : "Đã xác nhận",
         createdAt: new Date().toLocaleString("vi-VN"),
+        createdAtMs: Date.now(),
       };
 
       const orders = getOrders();
       orders.unshift(newOrder);
       saveOrders(orders);
+      await saveOrderToCloud(newOrder);
 
       state.cart = [];
       state.promoCode = null;

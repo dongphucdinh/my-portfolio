@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DINH STORE Admin — Quản Lý Đơn Hàng</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=20261210b" />
+  <style>
+    .admin-main {
+      padding: 36px 20px 80px;
+    }
+    .admin-gate {
+      max-width: 440px;
+      margin: 64px auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 32px 28px;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+    .admin-gate h2 {
+      margin: 14px 0 8px;
+      font-size: 22px;
+    }
+    .admin-gate p {
+      margin: 0 0 22px;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+    }
+    .stat-card span {
+      display: block;
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+    .stat-card strong {
+      font-size: 24px;
+      letter-spacing: -0.02em;
+    }
+    .stat-card.highlight strong {
+      color: var(--accent);
+    }
+    .admin-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .admin-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .admin-search {
+      width: 280px;
+    }
+    .admin-orders-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .admin-order-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+    }
+    .admin-order-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .admin-order-id {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .admin-order-id strong {
+      font-size: 16px;
+    }
+    .transfer-tag {
+      font-size: 12px;
+      background: var(--surface-soft);
+      padding: 3px 9px;
+      border-radius: 6px;
+      font-family: monospace;
+    }
+    .admin-order-body {
+      display: grid;
+      grid-template-columns: 1.1fr 1.2fr 0.9fr;
+      gap: 18px;
+    }
+    .admin-col h4 {
+      margin: 0 0 8px;
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+    .admin-col p {
+      margin: 0 0 5px;
+      font-size: 13.5px;
+    }
+    .admin-item-line {
+      font-size: 13.5px;
+      padding: 4px 0;
+      border-bottom: 1px dashed var(--border);
+    }
+    .admin-item-line:last-child {
+      border-bottom: none;
+    }
+    .admin-status-controls {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .admin-status-controls select {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 9px 10px;
+      font-size: 13.5px;
+      font-weight: 600;
+      background: var(--bg);
+    }
+    .status-pill {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      color: var(--text);
+    }
+    .status-pill.warn {
+      background: #fef3c7;
+      color: #b45309;
+    }
+    .status-pill.ok {
+      background: #dcfce7;
+      color: #15803d;
+    }
+    .status-pill.blue {
+      background: #dbeafe;
+      color: #1d4ed8;
+    }
+    .status-pill.cancel {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+    .admin-alert {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      font-size: 13.5px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 900px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .admin-order-body {
+        grid-template-columns: 1fr;
+      }
+      .admin-search {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-inner">
+      <a href="index.html" class="logo">
+        <span class="logo-mark">D</span>
+        <span class="logo-text">DINH STORE · ADMIN</span>
+      </a>
+      <div class="header-actions">
+        <a href="index.html" class="btn btn-outline btn-sm">← Về trang shop</a>
+        <div id="adminUserBox" class="hidden">
+          <button type="button" class="btn btn-outline btn-sm" id="adminLogoutBtn">Đăng xuất</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container admin-main">
+    <!-- Login Gate -->
+    <section class="admin-gate" id="adminGate">
+      <div class="logo" style="justify-content:center;">
+        <span class="logo-mark">D</span>
+        <span class="logo-text">DINH STORE</span>
+      </div>
+      <h2>Trang Quản Lý Đơn Hàng</h2>
+      <p id="gateMessage">Đăng nhập bằng tài khoản Google chủ shop để xem đơn hàng và xác nhận thanh toán.</p>
+      <button type="button" class="btn-google" id="adminGoogleLoginBtn">
+        <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
+          <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+          <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+          <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+          <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+        </svg>
+        <span>Đăng nhập Google (Chủ shop)</span>
+      </button>
+      <div class="form-error hidden" id="adminGateError"></div>
+    </section>
+
+    <!-- Dashboard Content -->
+    <section id="adminDashboard" class="hidden">
+      <div class="admin-alert hidden" id="firestoreAlert"></div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <span>Tổng số đơn hàng</span>
+          <strong id="statTotalOrders">0</strong>
+        </div>
+        <div class="stat-card highlight">
+          <span>Chờ xác nhận chuyển khoản</span>
+          <strong id="statPendingVerify">0</strong>
+        </div>
+        <div class="stat-card">
+          <span>Đã thanh toán / Hoàn thành</span>
+          <strong id="statPaidOrders">0</strong>
+        </div>
+        <div class="stat-card">
+          <span>Tổng doanh thu (không tính hủy)</span>
+          <strong id="statRevenue">0đ</strong>
+        </div>
+      </div>
+
+      <div class="admin-toolbar">
+        <div class="admin-filters" id="statusFilters">
+          <button type="button" class="chip active" data-status="all">Tất cả</button>
+          <button type="button" class="chip" data-status="Chờ xác nhận thanh toán">Chờ xác nhận CK</button>
+          <button type="button" class="chip" data-status="Chờ thanh toán">Chờ thanh toán</button>
+          <button type="button" class="chip" data-status="Đã thanh toán">Đã thanh toán</button>
+          <button type="button" class="chip" data-status="Đang giao">Đang giao</button>
+          <button type="button" class="chip" data-status="Hoàn thành">Hoàn thành</button>
+          <button type="button" class="chip" data-status="Đã hủy">Đã hủy</button>
+        </div>
+
+        <div class="search-box admin-search">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <path d="m21 21-4.3-4.3"></path>
+          </svg>
+          <input type="text" id="adminSearchInput" placeholder="Tìm mã đơn, tên, SĐT..." />
+        </div>
+      </div>
+
+      <div class="admin-orders-list" id="adminOrdersList">
+        <div class="empty-state"><p>Đang tải danh sách đơn hàng...</p></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="config.js?v=20261210b"></script>
+  <script src="admin.js?v=20261210b"></script>
+</body>
+</html>
