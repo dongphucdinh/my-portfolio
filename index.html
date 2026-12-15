@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=20261215b" />
+  <link rel="stylesheet" href="style.css?v=20261215c" />
 </head>
 <body>
   <!-- Top Announcement Bar -->
@@ -214,6 +214,79 @@
     </div>
   </main>
 
+  <!-- Contact Section (Lucian #428 Envelope Fold & Fly) -->
+  <section class="contact-section" id="contact">
+    <div class="container contact-inner">
+      <div class="contact-copy">
+        <span class="hero-eyebrow">Hỗ trợ khách hàng</span>
+        <h2 class="section-title">Cần tư vấn size hoặc đặt số lượng lớn?</h2>
+        <p class="contact-desc">
+          Để lại lời nhắn cho đội ngũ <strong>DINH STORE</strong>. Chúng tôi sẽ phản hồi nhanh qua email hoặc điện thoại trong ngày làm việc.
+        </p>
+        <div class="contact-meta">
+          <div>
+            <span>Email hỗ trợ</span>
+            <strong>support@dongphucdinh.name.vn</strong>
+          </div>
+          <div>
+            <span>Hotline / Zalo</span>
+            <strong>0901 234 567</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="u428" id="contactWidget">
+        <div class="u428-cd">
+          <form class="u428-fm" id="contactForm" novalidate>
+            <div class="u428-r2">
+              <div class="u428-f">
+                <label for="contactName">Họ tên</label>
+                <input class="u428-in" id="contactName" type="text" autocomplete="name" placeholder="Nguyễn Văn A" required />
+              </div>
+              <div class="u428-f">
+                <label for="contactEmail">Email</label>
+                <input class="u428-in" id="contactEmail" type="email" inputmode="email" autocomplete="email" placeholder="ban@mail.com" required />
+              </div>
+            </div>
+            <div class="u428-f">
+              <label for="contactMsg">Nội dung cần hỗ trợ</label>
+              <textarea class="u428-in" id="contactMsg" placeholder="Hỏi về size, chất liệu, đơn hàng..." required></textarea>
+            </div>
+            <button class="u428-go" id="contactSubmitBtn" type="submit">Gửi tin nhắn</button>
+            <p class="u428-er" id="contactError" role="alert"></p>
+          </form>
+          <div class="u428-env" aria-hidden="true">
+            <svg class="u428-bk" viewBox="0 0 132 90" preserveAspectRatio="none">
+              <path d="M0 0 60 48 0 90z" fill="#F7E6C8"/>
+              <path d="M132 0 72 48 132 90z" fill="#F7E6C8"/>
+              <path d="M0 90 66 42 132 90z" fill="#FBEDD5"/>
+              <path d="M0 90 66 42 132 90" fill="none" stroke="#E2C595" stroke-width="1"/>
+            </svg>
+            <div class="u428-flap">
+              <svg viewBox="0 0 132 56" preserveAspectRatio="none">
+                <path d="M0 0 66 54 132 0z" fill="#F1D9AE"/>
+                <path d="M0 0 66 54 132 0" fill="none" stroke="#DDBB84" stroke-width="1"/>
+              </svg>
+            </div>
+            <svg class="u428-seal" viewBox="0 0 20 20">
+              <circle cx="10" cy="10" r="9" fill="#E5484D"/>
+              <path d="M10 14.2c-2.7-1.7-4-3-4-4.5 0-1 .8-1.8 1.8-1.8.9 0 1.7.5 2.2 1.3.5-.8 1.3-1.3 2.2-1.3 1 0 1.8.8 1.8 1.8 0 1.5-1.3 2.8-4 4.5z" fill="#fff"/>
+            </svg>
+          </div>
+        </div>
+        <div class="u428-ok" role="status">
+          <svg class="u428-ck" viewBox="0 0 52 52" aria-hidden="true">
+            <circle cx="26" cy="26" r="24"/>
+            <path d="m16.5 26.5 6.5 6.5 12.5-14"/>
+          </svg>
+          <b>Đã gửi thành công!</b>
+          <p>Chúng tôi thường phản hồi trong 1 ngày làm việc</p>
+          <button class="u428-again" id="contactAgainBtn" type="button" tabindex="-1">Gửi tin nhắn khác</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- Footer -->
   <footer class="footer">
     <div class="container footer-inner">
@@ -361,32 +434,64 @@
         <button type="button" class="auth-tab" data-auth-tab="register">Đăng ký</button>
       </div>
 
-      <!-- Google Sign-In Button -->
-      <button type="button" class="btn-google" id="googleLoginBtn">
-        <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
-          <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
-          <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
-          <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
-          <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
-        </svg>
-        <span>Tiếp tục với Google</span>
-      </button>
+      <!-- Google Sign-In Button (Lucian #401) -->
+      <div class="u401-wrap">
+        <button type="button" class="u401-b" id="googleLoginBtn">
+          <span class="u401-ic" aria-hidden="true">
+            <svg class="u401-g" viewBox="0 0 48 48">
+              <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+              <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+              <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+              <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+            </svg>
+            <svg class="u401-arc" viewBox="0 0 20 20">
+              <g>
+                <circle cx="10" cy="10" r="8" stroke="#EA4335" stroke-dashoffset="0"/>
+                <circle cx="10" cy="10" r="8" stroke="#4285F4" stroke-dashoffset="-12.57"/>
+                <circle cx="10" cy="10" r="8" stroke="#34A853" stroke-dashoffset="-25.13"/>
+                <circle cx="10" cy="10" r="8" stroke="#FBBC05" stroke-dashoffset="-37.7"/>
+              </g>
+            </svg>
+            <svg class="u401-ck" viewBox="0 0 20 20"><path d="M4.8 10.4l3.4 3.4 7-7.4"/></svg>
+          </span>
+          <span class="u401-lb" id="googleBtnLabel">
+            <span class="s0">Tiếp tục với Google</span>
+            <span class="s1" aria-hidden="true">Đang kết nối…</span>
+            <span class="s2" aria-hidden="true">Đã đăng nhập</span>
+          </span>
+        </button>
+      </div>
       <div class="form-error hidden" id="googleError"></div>
 
       <div class="auth-divider"><span>hoặc dùng email</span></div>
 
-      <!-- Login Form -->
-      <form id="loginForm" class="auth-form">
-        <div class="form-group">
+      <!-- Login Form (Lucian #403) -->
+      <form id="loginForm" class="u403-form" novalidate>
+        <div class="u403-f" id="loginEmailField">
+          <input class="u403-in" type="email" id="loginEmail" autocomplete="email" spellcheck="false" required />
           <label for="loginEmail">Email</label>
-          <input type="email" id="loginEmail" required placeholder="ban@example.com" autocomplete="email" />
         </div>
-        <div class="form-group">
+        <div class="u403-f u403-pw" id="loginPassField">
+          <input class="u403-in" type="password" id="loginPassword" autocomplete="current-password" required />
           <label for="loginPassword">Mật khẩu</label>
-          <input type="password" id="loginPassword" required placeholder="Nhập mật khẩu" autocomplete="current-password" />
+          <button type="button" class="u403-eye" id="toggleLoginEye" aria-label="Hiện mật khẩu" aria-pressed="false">
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              <g class="lid">
+                <path d="M2 10s3-5.2 8-5.2S18 10 18 10s-3 5.2-8 5.2S2 10 2 10z"/>
+                <circle cx="10" cy="10" r="2.4"/>
+              </g>
+              <g class="lash">
+                <path d="M3 10.4c2 2.4 4.4 3.4 7 3.4s5-1 7-3.4M6 13l-1 1.6M10 14v1.8M14 13l1 1.6"/>
+              </g>
+            </svg>
+          </button>
         </div>
-        <div class="form-error hidden" id="loginError"></div>
-        <button type="submit" class="btn btn-primary btn-full">Đăng nhập</button>
+        <p class="u403-msg" id="loginError" aria-live="polite"></p>
+        <button type="submit" class="u403-go" id="loginSubmitBtn">
+          <span>Đăng nhập</span>
+          <i aria-hidden="true"></i>
+          <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M5.5 11.5l4 4L17 7.5"/></svg>
+        </button>
       </form>
 
       <!-- Register Form -->
@@ -551,7 +656,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-  <script src="config.js?v=20261215b"></script>
-  <script src="app.js?v=20261215b"></script>
+  <script src="config.js?v=20261215c"></script>
+  <script src="app.js?v=20261215c"></script>
 </body>
 </html>

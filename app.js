@@ -346,7 +346,22 @@
     }
 
     const btn = $("googleLoginBtn");
-    btn.disabled = true;
+    const lb = $("googleBtnLabel");
+    if (btn.classList.contains("is-busy") || btn.classList.contains("is-ok")) return;
+
+    const spans = lb ? lb.querySelectorAll("span") : [];
+    const fitLabel = (k) => {
+      if (!lb || !spans[k]) return;
+      const w = spans[k].offsetWidth;
+      lb.style.width = w ? `${w}px` : "";
+    };
+
+    fitLabel(0);
+    if (lb) void lb.offsetWidth;
+    btn.classList.add("is-busy");
+    btn.setAttribute("aria-busy", "true");
+    fitLabel(1);
+
     try {
       const provider = new window.firebase.auth.GoogleAuthProvider();
       provider.setCustomParameters({ prompt: "select_account" });
@@ -361,15 +376,30 @@
         provider: "google",
       });
       renderAuthArea();
+
+      btn.classList.remove("is-busy");
+      btn.removeAttribute("aria-busy");
+      btn.classList.add("is-ok");
+      fitLabel(2);
       showToast(`Đăng nhập Google thành công! Xin chào ${state.user.name}.`);
 
-      if (state.pendingCheckoutAfterLogin) {
-        state.pendingCheckoutAfterLogin = false;
-        openCheckoutModal();
-      } else {
-        closeAllOverlays();
-      }
+      setTimeout(() => {
+        btn.classList.remove("is-ok");
+        fitLabel(0);
+        if (lb) lb.style.width = "";
+        if (state.pendingCheckoutAfterLogin) {
+          state.pendingCheckoutAfterLogin = false;
+          openCheckoutModal();
+        } else {
+          closeAllOverlays();
+        }
+      }, 900);
     } catch (err) {
+      btn.classList.remove("is-busy", "is-ok");
+      btn.removeAttribute("aria-busy");
+      fitLabel(0);
+      if (lb) lb.style.width = "";
+
       if (err?.code === "auth/popup-closed-by-user") {
         errEl.textContent = "Bạn đã đóng cửa sổ đăng nhập Google.";
       } else if (err?.code === "auth/unauthorized-domain") {
@@ -379,8 +409,6 @@
         errEl.textContent = "Đăng nhập Google thất bại: " + (err?.message || "Lỗi không xác định");
       }
       errEl.classList.remove("hidden");
-    } finally {
-      btn.disabled = false;
     }
   }
 
@@ -1003,7 +1031,13 @@
   function openAuthModal(tab = "login") {
     closeAllOverlays();
     switchAuthTab(tab);
-    $("loginError").classList.add("hidden");
+    const loginErr = $("loginError");
+    if (loginErr) {
+      loginErr.textContent = "";
+      loginErr.classList.remove("is-on");
+    }
+    $("loginEmailField")?.classList.remove("is-err", "is-shake");
+    $("loginPassField")?.classList.remove("is-err", "is-shake");
     $("registerError").classList.add("hidden");
     $("googleError").classList.add("hidden");
     $("backdrop").classList.remove("hidden");
@@ -1575,35 +1609,212 @@
       tabBtn.addEventListener("click", () => switchAuthTab(tabBtn.dataset.authTab));
     });
 
-    // Login Submit
-    $("loginForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const email = $("loginEmail").value.trim().toLowerCase();
-      const password = $("loginPassword").value;
-      const errEl = $("loginError");
+    // ====== LUCIAN #403: EMAIL LOGIN FORM ======
+    const loginForm = $("loginForm");
+    const loginEmailField = $("loginEmailField");
+    const loginPassField = $("loginPassField");
+    const loginEmailIn = $("loginEmail");
+    const loginPassIn = $("loginPassword");
+    const loginEyeBtn = $("toggleLoginEye");
+    const loginGoBtn = $("loginSubmitBtn");
+    const loginMsgEl = $("loginError");
 
-      const users = getUsers();
-      const found = users.find((u) => u.email === email && u.password === btoa(password));
+    const syncLoginLabels = () => {
+      [
+        [loginEmailField, loginEmailIn],
+        [loginPassField, loginPassIn],
+      ].forEach(([field, input]) => {
+        if (!field || !input) return;
+        field.classList.toggle("is-up", field.classList.contains("is-f") || !!input.value);
+      });
+    };
 
-      if (!found) {
-        errEl.textContent = "Email hoặc mật khẩu không đúng. Vui lòng kiểm tra lại.";
-        errEl.classList.remove("hidden");
-        return;
-      }
-
-      errEl.classList.add("hidden");
-      saveSession({ id: found.id, name: found.name, email: found.email });
-      renderAuthArea();
-      $("loginForm").reset();
-      showToast(`Xin chào, ${found.name}!`);
-
-      if (state.pendingCheckoutAfterLogin) {
-        state.pendingCheckoutAfterLogin = false;
-        openCheckoutModal();
-      } else {
-        closeAllOverlays();
-      }
+    [
+      [loginEmailField, loginEmailIn],
+      [loginPassField, loginPassIn],
+    ].forEach(([field, input]) => {
+      if (!field || !input) return;
+      input.addEventListener("focus", () => {
+        field.classList.add("is-f");
+        syncLoginLabels();
+      });
+      input.addEventListener("blur", () => {
+        field.classList.remove("is-f");
+        syncLoginLabels();
+      });
+      input.addEventListener("input", () => {
+        if (field.classList.contains("is-err")) {
+          field.classList.remove("is-err");
+          loginMsgEl.classList.remove("is-on");
+          input.removeAttribute("aria-invalid");
+        }
+        syncLoginLabels();
+      });
     });
+
+    if (loginEyeBtn) {
+      loginEyeBtn.addEventListener("click", () => {
+        const show = loginEyeBtn.getAttribute("aria-pressed") !== "true";
+        loginEyeBtn.setAttribute("aria-pressed", String(show));
+        loginPassIn.type = show ? "text" : "password";
+      });
+    }
+
+    loginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      if (loginGoBtn.classList.contains("is-busy") || loginGoBtn.classList.contains("is-ok")) return;
+
+      loginEmailField?.classList.remove("is-f");
+      loginPassField?.classList.remove("is-f");
+      syncLoginLabels();
+
+      const email = loginEmailIn.value.trim().toLowerCase();
+      const password = loginPassIn.value;
+
+      loginGoBtn.classList.add("is-busy");
+      loginGoBtn.setAttribute("aria-busy", "true");
+
+      setTimeout(() => {
+        loginGoBtn.classList.remove("is-busy");
+        loginGoBtn.removeAttribute("aria-busy");
+
+        const validEmail = /\S+@\S+\.\S+/.test(email);
+        const users = getUsers();
+        const found = validEmail
+          ? users.find((u) => u.email === email && u.password === btoa(password))
+          : null;
+
+        if (!found) {
+          const targetField = validEmail ? loginPassField : loginEmailField;
+          const targetIn = validEmail ? loginPassIn : loginEmailIn;
+          targetField.classList.remove("is-shake");
+          void targetField.offsetWidth;
+          targetField.classList.add("is-err", "is-shake");
+          targetIn.setAttribute("aria-invalid", "true");
+          loginMsgEl.textContent = validEmail
+            ? "Email hoặc mật khẩu không đúng. Vui lòng kiểm tra lại."
+            : "Vui lòng nhập đúng định dạng email.";
+          loginMsgEl.classList.add("is-on");
+          targetIn.focus({ preventScroll: true });
+          return;
+        }
+
+        loginMsgEl.classList.remove("is-on");
+        loginGoBtn.classList.add("is-ok");
+        saveSession({ id: found.id, name: found.name, email: found.email });
+        renderAuthArea();
+        showToast(`Xin chào, ${found.name}!`);
+
+        setTimeout(() => {
+          loginGoBtn.classList.remove("is-ok");
+          loginForm.reset();
+          loginPassIn.type = "password";
+          loginEyeBtn?.setAttribute("aria-pressed", "false");
+          syncLoginLabels();
+
+          if (state.pendingCheckoutAfterLogin) {
+            state.pendingCheckoutAfterLogin = false;
+            openCheckoutModal();
+          } else {
+            closeAllOverlays();
+          }
+        }, 850);
+      }, 450);
+    });
+
+    // ====== LUCIAN #428: CONTACT FORM (ENVELOPE FOLD & FLY) ======
+    const contactRoot = $("contactWidget");
+    if (contactRoot) {
+      const cd = contactRoot.querySelector(".u428-cd");
+      const fm = $("contactForm");
+      const go = $("contactSubmitBtn");
+      const er = $("contactError");
+      const nm = $("contactName");
+      const em = $("contactEmail");
+      const tx = $("contactMsg");
+      const again = $("contactAgainBtn");
+      const rm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let timers = [];
+      let busy = false;
+
+      const later = (fn, ms) => {
+        timers.push(setTimeout(() => { if (contactRoot.isConnected) fn(); }, rm ? 0 : ms));
+      };
+
+      if (state.user) {
+        if (!nm.value) nm.value = state.user.name || "";
+        if (!em.value) em.value = state.user.email || "";
+      }
+
+      [nm, em, tx].forEach((el) => {
+        el.addEventListener("input", () => {
+          if (el.getAttribute("aria-invalid")) {
+            el.removeAttribute("aria-invalid");
+            if (!contactRoot.querySelector("[aria-invalid]")) er.textContent = "";
+          }
+        });
+      });
+
+      fm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (busy) return;
+        const bad = [];
+        if (!nm.value.trim()) bad.push(nm);
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em.value.trim())) bad.push(em);
+        if (tx.value.trim().length < 2) bad.push(tx);
+        [nm, em, tx].forEach((el) => {
+          if (bad.includes(el)) el.setAttribute("aria-invalid", "true");
+          else el.removeAttribute("aria-invalid");
+        });
+
+        if (bad.length) {
+          er.textContent = "Vui lòng điền đủ họ tên, email hợp lệ và nội dung.";
+          cd.classList.remove("is-bad");
+          void cd.offsetWidth;
+          cd.classList.add("is-bad");
+          bad[0].focus({ preventScroll: true });
+          return;
+        }
+
+        er.textContent = "";
+        busy = true;
+        go.setAttribute("aria-busy", "true");
+
+        later(() => {
+          cd.style.width = cd.offsetWidth + "px";
+          cd.style.height = cd.offsetHeight + "px";
+          void cd.offsetWidth;
+          cd.classList.add("is-fold");
+          fm.inert = true;
+        }, 420);
+
+        later(() => {
+          cd.classList.add("is-fly");
+        }, 1850);
+
+        later(() => {
+          contactRoot.classList.add("is-sent");
+          again.tabIndex = 0;
+          again.focus({ preventScroll: true });
+          showToast("Đã gửi tin nhắn hỗ trợ thành công!");
+        }, 2480);
+      });
+
+      again.addEventListener("click", () => {
+        timers.forEach(clearTimeout);
+        timers = [];
+        contactRoot.classList.remove("is-sent");
+        cd.classList.remove("is-fold", "is-fly", "is-bad");
+        cd.style.width = "";
+        cd.style.height = "";
+        go.removeAttribute("aria-busy");
+        fm.reset();
+        fm.inert = false;
+        busy = false;
+        again.tabIndex = -1;
+        nm.focus({ preventScroll: true });
+      });
+    }
 
     // Register Submit
     $("registerForm").addEventListener("submit", (e) => {
