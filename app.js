@@ -267,6 +267,7 @@
           map[doc.id.toUpperCase()] = { code: doc.id.toUpperCase(), ...doc.data() };
         });
         state.couponsMap = map;
+        syncTearVoucherData();
         if (state.promoCode) {
           state.appliedCoupon = state.couponsMap[state.promoCode] || null;
           if (!state.appliedCoupon || !state.appliedCoupon.active) {
@@ -2128,6 +2129,19 @@
     // Checkout Submit
     $("checkoutForm").addEventListener("submit", async (e) => {
       e.preventDefault();
+      const addrPicked = $("addressPickedText")?.textContent.trim() || "";
+      const addrDetail = $("shipAddressDetail")?.value.trim() || "";
+      const addrSearch = $("shipAddressSearch")?.value.trim() || "";
+      const fullAddress = addrPicked
+        ? (addrDetail ? `${addrDetail}, ${addrPicked}` : addrPicked)
+        : addrSearch;
+
+      if (fullAddress.length < 4) {
+        showToast("Vui lòng nhập hoặc chọn địa chỉ giao hàng.");
+        $("shipAddressSearch")?.focus();
+        return;
+      }
+
       const { total } = getCartTotals();
       const paymentMethod = $("shipPayment").value;
       const newOrder = {
@@ -2136,7 +2150,7 @@
         userUid: firebaseAuth?.currentUser?.uid || null,
         recipient: $("shipName").value.trim(),
         phone: $("shipPhone").value.trim(),
-        address: $("shipAddress").value.trim(),
+        address: fullAddress,
         payment: paymentMethod,
         items: [...state.cart],
         total,
@@ -2254,8 +2268,251 @@
     });
   }
 
+  // ====== LUCIAN #219: CIRCULAR-REVEAL DARK MODE ======
+  function initThemeToggle() {
+    const btn = $("themeToggleBtn");
+    const root = document.documentElement;
+    const saved = localStorage.getItem("dinhstore_theme_v1");
+    if (saved === "dark" || saved === "light") {
+      root.setAttribute("data-theme", saved);
+    }
+
+    const syncBtn = () => {
+      if (!btn) return;
+      const isDark = root.getAttribute("data-theme") === "dark";
+      btn.setAttribute("aria-pressed", String(isDark));
+      btn.setAttribute("aria-label", isDark ? "Chuyển chế độ sáng" : "Chuyển chế độ tối");
+    };
+    syncBtn();
+
+    if (!btn) return;
+    btn.addEventListener("click", () => {
+      const rect = btn.getBoundingClientRect();
+      root.style.setProperty("--theme-x", `${Math.round(rect.left + rect.width / 2)}px`);
+      root.style.setProperty("--theme-y", `${Math.round(rect.top + rect.height / 2)}px`);
+
+      const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      const apply = () => {
+        root.setAttribute("data-theme", next);
+        localStorage.setItem("dinhstore_theme_v1", next);
+        syncBtn();
+      };
+
+      const rm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (!rm && typeof document.startViewTransition === "function") {
+        document.startViewTransition(apply);
+      } else {
+        apply();
+      }
+    });
+  }
+
+  // ====== LUCIAN #216: STAGGERED HERO ENTRANCE ======
+  function initStaggeredHero() {
+    const hero = $("heroSection");
+    const titleEl = $("heroStaggerTitle");
+    if (!hero || !titleEl) return;
+
+    const lines = [
+      { words: ["Thời", "trang", "tối", "giản,"], italic: false },
+      { words: ["mặc", "đẹp", "mỗi", "ngày."], italic: true },
+    ];
+    titleEl.innerHTML = "";
+    let delay = 200;
+    lines.forEach((line) => {
+      const ln = document.createElement("span");
+      ln.className = "u216-ln";
+      line.words.forEach((w, idx) => {
+        const box = document.createElement("span");
+        box.className = "u216-w";
+        const inner = document.createElement(line.italic ? "em" : "span");
+        inner.textContent = w;
+        inner.style.setProperty("--d", delay);
+        delay += 65;
+        box.appendChild(inner);
+        ln.appendChild(box);
+        if (idx < line.words.length - 1) ln.appendChild(document.createTextNode(" "));
+      });
+      titleEl.appendChild(ln);
+    });
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        hero.classList.add("is-in");
+      });
+    });
+  }
+
+  // ====== LUCIAN #298: TEAR-OFF DISCOUNT COUPON ======
+  function syncTearVoucherData() {
+    const activeCoupon = Object.values(state.couponsMap).find((c) => c && c.active);
+    if (!activeCoupon) return;
+    const big = $("tearCouponBig");
+    const sub = $("tearCouponSub");
+    const codeEl = $("tearCouponCode");
+    if (big) {
+      big.innerHTML =
+        activeCoupon.type === "fixed"
+          ? `${Math.round(activeCoupon.value / 1000)}K<em>OFF</em>`
+          : `${activeCoupon.value}%<em>OFF</em>`;
+    }
+    if (sub) {
+      const minText =
+        activeCoupon.minOrder > 0
+          ? `Cho đơn từ ${formatVND(activeCoupon.minOrder)}`
+          : "Áp dụng cho mọi đơn hàng";
+      const maxText =
+        activeCoupon.maxDiscount > 0 ? ` · tối đa ${formatVND(activeCoupon.maxDiscount)}` : "";
+      sub.textContent = `${minText}${maxText}`;
+    }
+    if (codeEl) codeEl.textContent = activeCoupon.code;
+  }
+
+  function initTearVoucher() {
+    const widget = $("tearVoucherWidget");
+    const getBtn = $("tearGetBtn");
+    const copyBtn = $("tearCopyBtn");
+    const reveal = $("tearCouponReveal");
+    const timerEl = $("voucherTimer");
+    if (!widget || !getBtn || !copyBtn) return;
+
+    syncTearVoucherData();
+
+    let left = 5 * 3600 + 12 * 60 + 40;
+    const pad = (n) => (n < 10 ? "0" : "") + n;
+    const tick = () => {
+      if (!timerEl) return;
+      timerEl.textContent = `${pad(Math.floor(left / 3600))}:${pad(Math.floor((left % 3600) / 60))}:${pad(
+        left % 60
+      )}`;
+      left = left > 0 ? left - 1 : 5 * 3600;
+    };
+    tick();
+    setInterval(tick, 1000);
+
+    getBtn.addEventListener("click", () => {
+      widget.classList.add("is-got");
+      reveal?.setAttribute("aria-hidden", "false");
+      copyBtn.tabIndex = 0;
+      getBtn.tabIndex = -1;
+      const code = $("tearCouponCode")?.textContent.trim();
+      if (code && $("promoInput")) {
+        $("promoInput").value = code;
+      }
+      showToast(`Đã xé vé! Mã "${code}" sẵn sàng sử dụng trong giỏ hàng.`);
+    });
+
+    copyBtn.addEventListener("click", () => {
+      const code = $("tearCouponCode")?.textContent.trim() || "GIAM10";
+      if ($("promoInput")) $("promoInput").value = code;
+      copyText(code, `mã ${code}`);
+      const span = copyBtn.querySelector("span");
+      if (span) span.textContent = "Đã chép";
+      const svg = copyBtn.querySelector("svg");
+      if (svg) {
+        svg.innerHTML =
+          '<path d="M2.5 6.5l2.3 2.3L9.5 3.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>';
+      }
+    });
+  }
+
+  // ====== LUCIAN #304: SEARCH-TO-FILL SHIPPING ADDRESS ======
+  function initAddressPicker() {
+    const box = $("addressPicker");
+    const q = $("shipAddressSearch");
+    const rs = $("addressResults");
+    const zp = $("addressZip");
+    const at = $("addressPickedText");
+    const ad = $("addressPickedPill");
+    const dt = $("shipAddressDetail");
+    if (!box || !q || !rs) return;
+
+    const VN_ADDRESSES = [
+      ["100000", "Quận Cầu Giấy, TP. Hà Nội", "Xuân Thủy · Dịch Vọng · Trung Hòa"],
+      ["100000", "Quận Đống Đa, TP. Hà Nội", "Tây Sơn · Chùa Bộc · Thái Hà"],
+      ["100000", "Quận Hoàn Kiếm, TP. Hà Nội", "Hàng Bài · Tràng Tiền · Phố Huế"],
+      ["100000", "Quận Thanh Xuân, TP. Hà Nội", "Nguyễn Trãi · Lê Văn Lương · Khuất Duy Tiến"],
+      ["100000", "Quận Hai Bà Trưng, TP. Hà Nội", "Bạch Mai · Minh Khai · Times City"],
+      ["100000", "Quận Nam Từ Liêm, TP. Hà Nội", "Mỹ Đình · Mễ Trì · Vinhomes Smart City"],
+      ["700000", "Quận 1, TP. Hồ Chí Minh", "Nguyễn Huệ · Lê Lợi · Bến Nghé"],
+      ["700000", "Quận 3, TP. Hồ Chí Minh", "Võ Văn Tần · Cách Mạng Tháng 8 · Nam Kỳ Khởi Nghĩa"],
+      ["700000", "Quận Bình Thạnh, TP. Hồ Chí Minh", "Điện Biên Phủ · Landmark 81 · Xô Viết Nghệ Tĩnh"],
+      ["700000", "TP. Thủ Đức, TP. Hồ Chí Minh", "Thảo Điền · Võ Văn Ngân · Vinhomes Grand Park"],
+      ["700000", "Quận 7, TP. Hồ Chí Minh", "Nguyễn Thị Thập · Phú Mỹ Hưng · Crescent Mall"],
+      ["550000", "Quận Hải Châu, TP. Đà Nẵng", "Bạch Đằng · Nguyễn Văn Linh · Lê Duẩn"],
+      ["550000", "Quận Sơn Trà, TP. Đà Nẵng", "Võ Nguyên Giáp · Phạm Văn Đồng"],
+      ["180000", "Quận Ngô Quyền, TP. Hải Phòng", "Lạch Tray · Lê Hồng Phong"],
+      ["900000", "Quận Ninh Kiều, TP. Cần Thơ", "Đường 30/4 · Đại lộ Hòa Bình"],
+      ["820000", "TP. Thủ Dầu Một, Bình Dương", "Đại lộ Bình Dương · Phú Cường"],
+      ["530000", "TP. Huế, Thừa Thiên Huế", "Lê Lợi · Hùng Vương"],
+      ["650000", "TP. Nha Trang, Khánh Hòa", "Trần Phú · Lê Thánh Tôn"],
+    ];
+
+    const appendHighlighted = (parent, text, query) => {
+      const idx = query ? text.toLowerCase().indexOf(query.toLowerCase()) : -1;
+      if (idx < 0) {
+        parent.appendChild(document.createTextNode(text));
+        return;
+      }
+      parent.appendChild(document.createTextNode(text.slice(0, idx)));
+      const b = document.createElement("b");
+      b.textContent = text.slice(idx, idx + query.length);
+      parent.appendChild(b);
+      parent.appendChild(document.createTextNode(text.slice(idx + query.length)));
+    };
+
+    const pick = (item) => {
+      box.classList.remove("is-list");
+      zp.textContent = item[0];
+      at.textContent = item[1];
+      ad.style.animation = "none";
+      void ad.offsetWidth;
+      ad.style.animation = "";
+      box.classList.add("is-pick");
+      q.value = item[1];
+      setTimeout(() => dt?.focus({ preventScroll: true }), 200);
+    };
+
+    q.addEventListener("input", () => {
+      const k = q.value.trim();
+      rs.innerHTML = "";
+      if (k.length < 2) {
+        box.classList.remove("is-list");
+        return;
+      }
+      const hits = VN_ADDRESSES.filter((a) => (a[0] + " " + a[1] + " " + a[2]).toLowerCase().includes(k.toLowerCase()));
+      const header = document.createElement("small");
+      header.textContent = hits.length
+        ? `${hits.length} gợi ý khu vực (hoặc gõ tiếp địa chỉ tùy ý)`
+        : "Không có gợi ý sẵn — bạn cứ nhập thẳng địa chỉ đầy đủ bên trên";
+      rs.appendChild(header);
+
+      hits.slice(0, 6).forEach((item) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "u304-r";
+        btn.setAttribute("role", "option");
+        const em = document.createElement("em");
+        em.textContent = item[0];
+        btn.appendChild(em);
+        appendHighlighted(btn, item[1], k);
+        const sp = document.createElement("span");
+        appendHighlighted(sp, item[2], k);
+        btn.appendChild(sp);
+        btn.addEventListener("click", () => pick(item));
+        rs.appendChild(btn);
+      });
+      box.classList.add("is-list");
+    });
+
+    document.addEventListener("pointerdown", (e) => {
+      if (!box.contains(e.target)) box.classList.remove("is-list");
+    });
+  }
+
   // ====== INIT ======
   function init() {
+    initThemeToggle();
     getUsers(); // ensure demo account exists
     loadSession();
     initFirebaseAuth();
@@ -2267,6 +2524,9 @@
     renderCart();
     bindEvents();
     initHuddleCharacters();
+    initStaggeredHero();
+    initTearVoucher();
+    initAddressPicker();
   }
 
   init();
