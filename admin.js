@@ -324,7 +324,40 @@
     );
   }
 
+  function initAdminTheme() {
+    const btn = $("adminThemeToggle");
+    const root = document.documentElement;
+    const saved = localStorage.getItem("dinhstore_theme_v1");
+    if (saved === "dark" || saved === "light") {
+      root.setAttribute("data-theme", saved);
+    }
+    const sync = () => {
+      if (!btn) return;
+      const isDark = root.getAttribute("data-theme") === "dark";
+      btn.setAttribute("aria-pressed", String(isDark));
+    };
+    sync();
+    if (!btn) return;
+    btn.addEventListener("click", () => {
+      const rect = btn.getBoundingClientRect();
+      root.style.setProperty("--theme-x", `${Math.round(rect.left + rect.width / 2)}px`);
+      root.style.setProperty("--theme-y", `${Math.round(rect.top + rect.height / 2)}px`);
+      const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      const apply = () => {
+        root.setAttribute("data-theme", next);
+        localStorage.setItem("dinhstore_theme_v1", next);
+        sync();
+      };
+      if (typeof document.startViewTransition === "function") {
+        document.startViewTransition(apply);
+      } else {
+        apply();
+      }
+    });
+  }
+
   function init() {
+    initAdminTheme();
     if (!APP_CONFIG.firebase || !window.firebase) {
       $("adminGateError").textContent = "Chưa nạp được cấu hình Firebase trong config.js.";
       $("adminGateError").classList.remove("hidden");
