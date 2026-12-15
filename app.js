@@ -7,6 +7,7 @@
     SESSION: "dinhstore_session_v1",
     CART: "dinhstore_cart_v1",
     ORDERS: "dinhstore_orders_v1",
+    WISHLIST: "dinhstore_wishlist_v1",
   };
 
   // ====== PRODUCT CATALOG ======
@@ -221,6 +222,8 @@
       },
     },
     cart: [],
+    wishlist: [],
+    selectedColors: {},
     user: null,
     pendingCheckoutAfterLogin: false,
     activeQrOrderId: null,
@@ -457,6 +460,19 @@
     localStorage.setItem(STORAGE_KEYS.CART, JSON.stringify(state.cart));
   }
 
+  function loadWishlist() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEYS.WISHLIST);
+      state.wishlist = raw ? JSON.parse(raw) : [];
+    } catch {
+      state.wishlist = [];
+    }
+  }
+
+  function saveWishlist() {
+    localStorage.setItem(STORAGE_KEYS.WISHLIST, JSON.stringify(state.wishlist));
+  }
+
   function getOrders() {
     try {
       const raw = localStorage.getItem(STORAGE_KEYS.ORDERS);
@@ -619,9 +635,16 @@
 
     emptyState.classList.add("hidden");
     grid.innerHTML = list
-      .map(
-        (p, idx) => `
-      <article class="product-card" data-id="${p.id}" style="animation-delay:${Math.min(idx * 40, 320)}ms;">
+      .map((p, idx) => {
+        const activeColor = state.selectedColors[p.id] || p.colors[0];
+        const isWished = state.wishlist.includes(p.id);
+        const discountPct =
+          p.oldPrice && p.oldPrice > p.price
+            ? Math.round(((p.oldPrice - p.price) / p.oldPrice) * 100)
+            : 0;
+
+        return `
+      <article class="product-card" data-id="${p.id}" style="animation-delay:${Math.min(idx * 35, 280)}ms;">
         <div class="product-thumb" data-action="detail" data-id="${p.id}">
           <img src="${p.image}" alt="${escapeHTML(p.name)}" loading="lazy" />
           ${
@@ -631,43 +654,75 @@
                 )}</span>`
               : ""
           }
-          <div class="product-quick-overlay">
-            <button type="button" class="quick-overlay-btn" data-action="detail" data-id="${p.id}">Xem nhanh</button>
-            <button type="button" class="quick-overlay-btn" data-action="quick-add" data-id="${p.id}">+ Thêm giỏ</button>
-          </div>
+          <button
+            type="button"
+            class="wl-btn"
+            data-action="wishlist"
+            data-id="${p.id}"
+            aria-pressed="${isWished ? "true" : "false"}"
+            aria-label="Yêu thích ${escapeHTML(p.name)}"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 20s-7.5-4.4-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.6-7.5 10-7.5 10z"/>
+            </svg>
+            <i></i>
+            <b style="--a:0deg"></b>
+            <b style="--a:60deg;--c:var(--warn)"></b>
+            <b style="--a:120deg"></b>
+            <b style="--a:180deg;--c:var(--warn)"></b>
+            <b style="--a:240deg"></b>
+            <b style="--a:300deg;--c:var(--warn)"></b>
+          </button>
         </div>
+
         <div class="product-body">
-          <div class="product-cat-row">
-            <span class="product-cat">${escapeHTML(CATEGORY_LABELS[p.category])}</span>
-            <span class="swatch-row" aria-label="Màu sắc có sẵn">
-              ${p.colors
-                .slice(0, 4)
-                .map(
-                  (c) =>
-                    `<span class="swatch-dot" title="${escapeHTML(c)}" style="background:${
-                      COLOR_HEX[c] || "#b85d3b"
-                    };"></span>`
-                )
-                .join("")}
-            </span>
-          </div>
-          <h3 class="product-name" data-action="detail" data-id="${p.id}">${escapeHTML(p.name)}</h3>
+          <span class="product-cat">${escapeHTML(CATEGORY_LABELS[p.category])}</span>
+          <h3 class="product-name" data-action="detail" data-id="${p.id}">
+            ${escapeHTML(p.name)} <span data-color-label="${p.id}">· ${escapeHTML(activeColor)}</span>
+          </h3>
           <div class="product-price-row">
+            ${discountPct > 0 ? `<b class="price-dc">${discountPct}%</b>` : ""}
             <span class="price-current">${formatVND(p.price)}</span>
             ${p.oldPrice ? `<span class="price-old">${formatVND(p.oldPrice)}</span>` : ""}
           </div>
-          <div class="product-card-footer">
-            <button type="button" class="btn btn-outline btn-full" data-action="detail" data-id="${p.id}">
-              Xem chi tiết
-            </button>
-            <button type="button" class="btn btn-primary" data-action="quick-add" data-id="${p.id}" title="Thêm nhanh">
-              + Giỏ
+
+          <div class="card-action-row">
+            <div class="card-sws" role="radiogroup" aria-label="Chọn màu">
+              ${p.colors
+                .map(
+                  (c) => `
+                <button
+                  type="button"
+                  class="card-sw"
+                  role="radio"
+                  data-action="swatch"
+                  data-id="${p.id}"
+                  data-color="${escapeHTML(c)}"
+                  aria-checked="${c === activeColor ? "true" : "false"}"
+                  aria-label="${escapeHTML(c)}"
+                  title="${escapeHTML(c)}"
+                  style="--c:${COLOR_HEX[c] || "#6a57f2"}"
+                ></button>
+              `
+                )
+                .join("")}
+            </div>
+
+            <button type="button" class="card-add-btn" data-action="quick-add" data-id="${p.id}">
+              <span>
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6v12M6 12h12"/></svg>
+                Thêm
+              </span>
+              <span aria-hidden="true">
+                <svg viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+                Đã thêm
+              </span>
             </button>
           </div>
         </div>
       </article>
-    `
-      )
+    `;
+      })
       .join("");
   }
 
@@ -1296,12 +1351,62 @@
       const id = target.dataset.id;
       const action = target.dataset.action;
 
+      if (action === "wishlist") {
+        e.stopPropagation();
+        const isOn = target.getAttribute("aria-pressed") !== "true";
+        target.setAttribute("aria-pressed", isOn ? "true" : "false");
+        target.classList.remove("is-burst");
+        if (isOn) {
+          void target.offsetWidth;
+          target.classList.add("is-burst");
+          if (!state.wishlist.includes(id)) state.wishlist.push(id);
+          showToast("Đã lưu vào danh sách yêu thích ♥");
+        } else {
+          state.wishlist = state.wishlist.filter((x) => x !== id);
+          showToast("Đã bỏ khỏi danh sách yêu thích.");
+        }
+        saveWishlist();
+        return;
+      }
+
+      if (action === "swatch") {
+        e.stopPropagation();
+        const color = target.dataset.color;
+        if (!color) return;
+        state.selectedColors[id] = color;
+        const card = target.closest(".product-card");
+        if (card) {
+          card.querySelectorAll(".card-sw").forEach((sw) => {
+            sw.setAttribute("aria-checked", sw.dataset.color === color ? "true" : "false");
+          });
+          const label = card.querySelector(`[data-color-label="${id}"]`);
+          if (label) label.textContent = `· ${color}`;
+          const thumb = card.querySelector(".product-thumb");
+          if (thumb) {
+            thumb.classList.remove("is-bump");
+            void thumb.offsetWidth;
+            thumb.classList.add("is-bump");
+          }
+        }
+        return;
+      }
+
       if (action === "detail") {
         openProductModal(id);
-      } else if (action === "quick-add") {
+        return;
+      }
+
+      if (action === "quick-add") {
+        e.stopPropagation();
         const product = PRODUCTS.find((p) => p.id === id);
         if (product) {
-          addToCart(product, product.colors[0], product.sizes[0], 1);
+          const pickedColor = state.selectedColors[id] || product.colors[0];
+          addToCart(product, pickedColor, product.sizes[0], 1);
+          target.classList.add("is-ok");
+          clearTimeout(target._okTimer);
+          target._okTimer = setTimeout(() => {
+            target.classList.remove("is-ok");
+          }, 1350);
         }
       }
     });
@@ -1592,6 +1697,7 @@
     initFirebaseAuth();
     loadStorePromosFromCloud();
     loadCart();
+    loadWishlist();
     renderAuthArea();
     renderProducts();
     renderCart();
