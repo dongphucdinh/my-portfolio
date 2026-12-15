@@ -553,23 +553,37 @@
       APP_CONFIG.adminEmails.includes((state.user.email || "").toLowerCase());
 
     authArea.innerHTML = `
-      <div class="user-menu">
-        <button class="user-avatar-btn" id="userMenuToggle" type="button">
-          <span class="user-avatar">${avatarContent}</span>
-          <span>${escapeHTML(state.user.name.split(" ").slice(-1)[0])}</span>
+      <div class="u408" id="userMenuRoot">
+        <button type="button" class="u408-av" id="userMenuToggle" aria-label="Mở menu tài khoản" aria-haspopup="menu" aria-expanded="false">
+          ${avatarContent}
         </button>
-        <div class="user-dropdown hidden" id="userDropdown">
-          <div class="user-dropdown-header">
-            <strong>${escapeHTML(state.user.name)}</strong>
+        <span class="u408-dot" aria-hidden="true"></span>
+        <div class="u408-m" id="userDropdown" role="menu" aria-label="Menu tài khoản">
+          <div class="u408-hd" style="--i:0">
+            <b>${escapeHTML(state.user.name)}</b>
             <span>${escapeHTML(state.user.email)}</span>
           </div>
           ${
             isAdmin
-              ? `<a class="dropdown-item" href="admin.html" style="display:block;font-weight:600;color:var(--accent);">Quản lý đơn hàng (Admin)</a>`
+              ? `<a class="u408-it is-admin" href="admin.html" role="menuitem" style="--i:1">
+                  <svg viewBox="0 0 18 18" aria-hidden="true"><rect x="2.5" y="3" width="13" height="12" rx="2"/><path d="M6 7h6M6 10.5h4"/></svg>
+                  <span>Quản lý đơn hàng (Admin)</span>
+                </a>`
               : ""
           }
-          <button class="dropdown-item" id="openOrdersBtn" type="button">Đơn hàng của tôi</button>
-          <button class="dropdown-item danger" id="logoutBtn" type="button">Đăng xuất</button>
+          <button type="button" class="u408-it" id="openOrdersBtn" role="menuitem" style="--i:${isAdmin ? 2 : 1}">
+            <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M4.5 3.5h9l1 11h-11z"/><path d="M7 3.5V3a2 2 0 0 1 4 0v.5"/></svg>
+            <span>Đơn hàng của tôi</span>
+          </button>
+          <a class="u408-it" href="#contact" id="menuHelpLink" role="menuitem" style="--i:${isAdmin ? 3 : 2}">
+            <svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="7"/><path d="M7 7a2 2 0 1 1 2.8 1.8c-.5.3-.8.7-.8 1.3v.4"/><path d="M9 12.8v.1"/></svg>
+            <span>Hỗ trợ &amp; Liên hệ</span>
+          </a>
+          <div class="u408-hr" role="separator" style="--i:${isAdmin ? 4 : 3}"></div>
+          <button type="button" class="u408-it is-out" id="logoutBtn" role="menuitem" style="--i:${isAdmin ? 5 : 4}">
+            <svg viewBox="0 0 18 18" aria-hidden="true"><path d="M7 3H4.5A1.5 1.5 0 0 0 3 4.5v9A1.5 1.5 0 0 0 4.5 15H7"/><path d="M11.5 12.5 15 9l-3.5-3.5M15 9H7.5"/></svg>
+            <span>Đăng xuất</span>
+          </button>
         </div>
       </div>
     `;
@@ -578,20 +592,30 @@
       heroLoginBtn.textContent = "Xem đơn hàng của tôi";
     }
 
+    const menuRoot = $("userMenuRoot");
     const toggleBtn = $("userMenuToggle");
-    const dropdown = $("userDropdown");
+
+    const closeMenu = () => {
+      menuRoot.classList.remove("is-open");
+      toggleBtn.setAttribute("aria-expanded", "false");
+    };
 
     toggleBtn.addEventListener("click", (e) => {
       e.stopPropagation();
-      dropdown.classList.toggle("hidden");
+      const willOpen = !menuRoot.classList.contains("is-open");
+      menuRoot.classList.toggle("is-open", willOpen);
+      toggleBtn.setAttribute("aria-expanded", String(willOpen));
     });
 
     $("openOrdersBtn").addEventListener("click", () => {
-      dropdown.classList.add("hidden");
+      closeMenu();
       openOrdersModal();
     });
 
+    $("menuHelpLink")?.addEventListener("click", closeMenu);
+
     $("logoutBtn").addEventListener("click", async () => {
+      closeMenu();
       if (state.user?.provider === "google" && firebaseAuth) {
         try {
           await firebaseAuth.signOut();
@@ -800,12 +824,62 @@
   function bumpCartButton() {
     const btn = $("openCartBtn");
     if (!btn) return;
-    btn.classList.remove("bump");
+    btn.classList.remove("is-hit");
     void btn.offsetWidth;
-    btn.classList.add("bump");
+    btn.classList.add("is-hit");
   }
 
-  function addToCart(product, color, size, qty = 1) {
+  // ====== LUCIAN #442: PARABOLIC FLY-TO-CART ANIMATION ======
+  function flyToCart(sourceEl, imageUrl) {
+    const cartBtn = $("openCartBtn");
+    const rm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (rm || !sourceEl || !cartBtn || !Element.prototype.animate) {
+      bumpCartButton();
+      return;
+    }
+
+    const sr = sourceEl.getBoundingClientRect();
+    const er = cartBtn.getBoundingClientRect();
+    const sx = sr.left + sr.width / 2 - 28;
+    const sy = sr.top + sr.height / 2 - 28;
+    const ex = er.left + er.width / 2 - 28;
+    const ey = er.top + er.height / 2 - 28;
+    const cx = (sx + ex) / 2 - 30;
+    const cy = Math.min(sy, ey) - 110;
+
+    const fly = document.createElement("div");
+    fly.className = "u442-fly-img";
+    fly.setAttribute("aria-hidden", "true");
+    fly.innerHTML = `<img src="${escapeHTML(imageUrl)}" alt="" />`;
+    document.body.appendChild(fly);
+
+    const frames = [];
+    for (let i = 0; i <= 14; i++) {
+      const t = i / 14;
+      const u = 1 - t;
+      const x = u * u * sx + 2 * u * t * cx + t * t * ex;
+      const y = u * u * sy + 2 * u * t * cy + t * t * ey;
+      frames.push({
+        transform: `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(${(1 - t * 0.68).toFixed(3)}) rotate(${(
+          t * 24
+        ).toFixed(1)}deg)`,
+        opacity: t > 0.92 ? 0 : 1,
+        offset: t,
+      });
+    }
+
+    const anim = fly.animate(frames, {
+      duration: 680,
+      easing: "cubic-bezier(.45,0,.55,1)",
+      fill: "forwards",
+    });
+    anim.onfinish = () => {
+      fly.remove();
+      bumpCartButton();
+    };
+  }
+
+  function addToCart(product, color, size, qty = 1, sourceEl = null) {
     const key = `${product.id}__${color}__${size}`;
     const existing = state.cart.find((item) => item.key === key);
     if (existing) {
@@ -824,7 +898,11 @@
     }
     saveCart();
     renderCart();
-    bumpCartButton();
+    if (sourceEl) {
+      flyToCart(sourceEl, product.image);
+    } else {
+      bumpCartButton();
+    }
     showToast(`Đã thêm "${product.name}" (${size}) vào giỏ hàng.`);
   }
 
@@ -924,6 +1002,40 @@
     $("cartSubtotal").textContent = formatVND(subtotal);
     $("cartShipping").textContent = shipping === 0 ? "Miễn phí" : formatVND(shipping);
     $("cartTotal").textContent = formatVND(total);
+
+    // Update Lucian #445 Coupon Ticket in Cart Drawer
+    const couponWidget = $("couponWidget");
+    const oldTotalEl = $("cartOldTotal");
+    const featuredCoupon =
+      state.appliedCoupon ||
+      Object.values(state.couponsMap).find((c) => c && c.active) ||
+      null;
+
+    if (couponWidget && featuredCoupon) {
+      couponWidget.classList.remove("hidden");
+      $("ticketBadgeVal").textContent =
+        featuredCoupon.type === "fixed"
+          ? `${Math.round(featuredCoupon.value / 1000)}K`
+          : `${featuredCoupon.value}%`;
+      $("ticketTitle").textContent = state.appliedCoupon ? "Mã ưu đãi đang áp dụng" : "Mã giảm giá hiện có";
+      const minDesc =
+        featuredCoupon.minOrder > 0 ? `Đơn từ ${formatVND(featuredCoupon.minOrder)}` : "Áp dụng mọi đơn hàng";
+      const expDesc = featuredCoupon.expiresAt ? ` · HSD ${featuredCoupon.expiresAt}` : "";
+      $("ticketDesc").textContent = `${minDesc}${expDesc}`;
+      $("ticketCode").textContent = featuredCoupon.code;
+      couponWidget.classList.toggle("is-on", Boolean(state.appliedCoupon && discount > 0));
+      $("applyPromoBtn").textContent = state.appliedCoupon ? "Gỡ mã" : "Áp dụng";
+    }
+
+    if (oldTotalEl) {
+      const preDiscountTotal = subtotal + shipping;
+      if (discount > 0 || storeDiscount > 0) {
+        oldTotalEl.textContent = formatVND(preDiscountTotal);
+        oldTotalEl.classList.remove("hidden");
+      } else {
+        oldTotalEl.classList.add("hidden");
+      }
+    }
 
     const storePromoRow = $("storePromoRow");
     if (storePromoRow) {
@@ -1062,6 +1174,34 @@
     }
   }
 
+  // ====== LUCIAN #444: CHECKOUT STEPS RENDERER ======
+  function renderCheckoutStepper(containerId, activeIndex) {
+    const wrap = $(containerId);
+    if (!wrap) return;
+    const STEPS = ["Giỏ hàng", "Giao hàng", "Thanh toán", "Hoàn tất"];
+    const CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5.5 12.5 4 4 9-9.5"/></svg>';
+    const segW = 100 / STEPS.length;
+
+    let html = '<ol class="u444-st" aria-label="Tiến trình đặt hàng">';
+    STEPS.forEach((label, i) => {
+      if (i > 0) {
+        const isOn = i <= activeIndex;
+        const leftPct = segW * (i - 1) + segW / 2;
+        html += `<li class="u444-ln ${isOn ? "is-on" : ""}" aria-hidden="true" style="left:calc(${leftPct}% + 20px);width:calc(${segW}% - 40px);--d:${(i - 1) * 0.14}s;"><i></i></li>`;
+      }
+      const isDone = i < activeIndex;
+      const isCur = i === activeIndex;
+      html += `
+        <li class="u444-s ${isDone ? "is-done" : ""} ${isCur ? "is-cur" : ""}">
+          <span class="u444-dot" style="--d:${i * 0.08}s;"><b>${i + 1}</b>${CHECK}</span>
+          <span>${label}</span>
+        </li>
+      `;
+    });
+    html += "</ol>";
+    wrap.innerHTML = html;
+  }
+
   function openCheckoutModal() {
     if (!state.user) {
       state.pendingCheckoutAfterLogin = true;
@@ -1079,6 +1219,7 @@
     $("shipName").value = state.user.name || "";
     $("checkoutItemCount").textContent = `${count} sản phẩm`;
     $("checkoutTotal").textContent = formatVND(total);
+    renderCheckoutStepper("checkoutStepper", 1);
 
     closeAllOverlays();
     $("backdrop").classList.remove("hidden");
@@ -1110,6 +1251,7 @@
   }
 
   function showVietqrPaidUI(orderId) {
+    renderCheckoutStepper("vietqrStepper", 3);
     $("vietqrStatusBar").classList.add("hidden");
     $("vietqrActions").classList.add("hidden");
     $("vietqrPaidBox").classList.remove("hidden");
@@ -1148,6 +1290,7 @@
     $("vietqrPaidBox").classList.add("hidden");
     $("vietqrStatusText").textContent =
       "Đang tự động kiểm tra giao dịch... (tự xác nhận sau 2–5 giây khi nhận tiền)";
+    renderCheckoutStepper("vietqrStepper", 2);
 
     closeAllOverlays();
     $("backdrop").classList.remove("hidden");
@@ -1435,7 +1578,8 @@
         const product = PRODUCTS.find((p) => p.id === id);
         if (product) {
           const pickedColor = state.selectedColors[id] || product.colors[0];
-          addToCart(product, pickedColor, product.sizes[0], 1);
+          const cardThumb = target.closest(".product-card")?.querySelector(".product-thumb") || target;
+          addToCart(product, pickedColor, product.sizes[0], 1, cardThumb);
           target.classList.add("is-ok");
           clearTimeout(target._okTimer);
           target._okTimer = setTimeout(() => {
@@ -1492,50 +1636,166 @@
       if (del) removeCartItem(del.dataset.cartDel);
     });
 
-    $("applyPromoBtn").addEventListener("click", () => {
-      const code = $("promoInput").value.trim().toUpperCase();
+    // ====== LUCIAN #413: HEADER PRODUCT DROPDOWN ======
+    const ddRoot = $("productDropdown");
+    if (ddRoot) {
+      const tr = $("productDropdownTrigger");
+      const pn = $("productDropdownPanel");
+      const hl = $("productDropdownHl");
+      const its = Array.from(pn.querySelectorAll(".u413-it"));
+      let ddOpen = false;
+      let tOpen = 0;
+      let tClose = 0;
+
+      const mark = (i) => {
+        its.forEach((a, k) => a.classList.toggle("is-on", k === i));
+        pn.classList.toggle("is-hl", i >= 0);
+        if (i >= 0) hl.style.setProperty("--hy", `${its[i].offsetTop + 6}px`);
+      };
+
+      const setDd = (v) => {
+        clearTimeout(tOpen);
+        clearTimeout(tClose);
+        if (v === ddOpen) return;
+        ddOpen = v;
+        ddRoot.classList.toggle("is-open", v);
+        tr.setAttribute("aria-expanded", String(v));
+        if (!v) mark(-1);
+      };
+
+      [tr, pn].forEach((el) => {
+        el.addEventListener("pointerenter", (e) => {
+          if (e.pointerType !== "mouse") return;
+          clearTimeout(tClose);
+          if (!ddOpen) tOpen = setTimeout(() => setDd(true), 100);
+        });
+        el.addEventListener("pointerleave", (e) => {
+          if (e.pointerType !== "mouse") return;
+          clearTimeout(tOpen);
+          if (ddOpen) tClose = setTimeout(() => setDd(false), 220);
+        });
+      });
+
+      tr.addEventListener("click", (e) => {
+        e.stopPropagation();
+        setDd(!ddOpen);
+      });
+
+      its.forEach((a, i) => {
+        a.addEventListener("pointerenter", () => mark(i));
+        a.addEventListener("click", (e) => {
+          e.preventDefault();
+          const cat = a.dataset.dropdownCat;
+          if (cat) {
+            setCategory(cat);
+            $("catalog").scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+          setDd(false);
+        });
+      });
+
+      pn.addEventListener("pointerleave", () => mark(-1));
+      document.addEventListener("pointerdown", (e) => {
+        if (ddOpen && !ddRoot.contains(e.target)) setDd(false);
+      });
+    }
+
+    // ====== LUCIAN #445: COUPON TICKET & STAMP ======
+    const couponWidget = $("couponWidget");
+    const promoField = $("promoField");
+    const promoInput = $("promoInput");
+    const promoMsg = $("promoMsg");
+    const applyPromoBtn = $("applyPromoBtn");
+
+    $("couponTicket")?.addEventListener("click", () => {
+      const code = $("ticketCode")?.textContent.trim();
+      if (code && !state.appliedCoupon) {
+        promoInput.value = code;
+        promoInput.focus();
+      }
+    });
+
+    promoInput.addEventListener("input", () => {
+      const up = promoInput.value.toUpperCase().replace(/\s/g, "");
+      if (up !== promoInput.value) promoInput.value = up;
+      if (promoField.classList.contains("is-err")) {
+        promoField.classList.remove("is-err");
+        promoMsg.classList.remove("is-on");
+      }
+    });
+
+    const handleApplyCoupon = () => {
+      if (state.appliedCoupon) {
+        state.promoCode = null;
+        state.appliedCoupon = null;
+        promoInput.value = "";
+        promoMsg.classList.remove("is-on");
+        promoField.classList.remove("is-err");
+        renderCart();
+        showToast("Đã gỡ mã giảm giá.");
+        return;
+      }
+
+      const code = promoInput.value.trim().toUpperCase();
       if (!code) {
-        state.promoCode = null;
-        state.appliedCoupon = null;
-        renderCart();
+        promoInput.focus();
         return;
       }
 
-      const coupon = state.couponsMap[code];
-      if (!coupon || !coupon.active) {
+      const failCoupon = (message) => {
         state.promoCode = null;
         state.appliedCoupon = null;
         renderCart();
-        showToast(`Mã "${code}" không tồn tại hoặc đã bị tắt.`);
-        return;
-      }
+        promoMsg.textContent = message;
+        promoMsg.classList.add("is-on");
+        promoField.classList.add("is-err");
+        promoField.classList.remove("is-shake");
+        void promoField.offsetWidth;
+        promoField.classList.add("is-shake");
+      };
 
-      if (coupon.expiresAt) {
-        const today = new Date().toISOString().slice(0, 10);
-        if (today > coupon.expiresAt) {
-          state.promoCode = null;
-          state.appliedCoupon = null;
-          renderCart();
-          showToast(`Mã "${code}" đã hết hạn sử dụng (${coupon.expiresAt}).`);
+      applyPromoBtn.innerHTML = '<i aria-hidden="true"></i>';
+      setTimeout(() => {
+        const coupon = state.couponsMap[code];
+        if (!coupon || !coupon.active) {
+          failCoupon(`Mã "${code}" không tồn tại hoặc đã bị tắt.`);
           return;
         }
-      }
+        if (coupon.expiresAt) {
+          const today = new Date().toISOString().slice(0, 10);
+          if (today > coupon.expiresAt) {
+            failCoupon(`Mã "${code}" đã hết hạn (${coupon.expiresAt}).`);
+            return;
+          }
+        }
+        const { subtotal, storeDiscount } = getCartTotals();
+        const baseAmount = Math.max(0, subtotal - storeDiscount);
+        if (coupon.minOrder > 0 && baseAmount < coupon.minOrder) {
+          failCoupon(`Đơn tối thiểu ${formatVND(coupon.minOrder)} mới dùng được mã này.`);
+          return;
+        }
 
-      const { subtotal, storeDiscount } = getCartTotals();
-      const baseAmount = Math.max(0, subtotal - storeDiscount);
-      if (coupon.minOrder > 0 && baseAmount < coupon.minOrder) {
-        state.promoCode = null;
-        state.appliedCoupon = null;
+        promoMsg.classList.remove("is-on");
+        promoField.classList.remove("is-err");
+        state.promoCode = code;
+        state.appliedCoupon = coupon;
         renderCart();
-        showToast(`Đơn tối thiểu ${formatVND(coupon.minOrder)} mới dùng được mã "${code}".`);
-        return;
-      }
+        if (couponWidget) {
+          couponWidget.classList.remove("is-thud");
+          void couponWidget.offsetWidth;
+          couponWidget.classList.add("is-thud");
+        }
+        const desc = coupon.type === "fixed" ? `-${formatVND(coupon.value)}` : `-${coupon.value}%`;
+        showToast(`Áp dụng mã ${code} thành công (${desc})!`);
+      }, 320);
+    };
 
-      state.promoCode = code;
-      state.appliedCoupon = coupon;
-      renderCart();
-      const desc = coupon.type === "fixed" ? `-${formatVND(coupon.value)}` : `-${coupon.value}%`;
-      showToast(`Áp dụng mã ${code} thành công (${desc})!`);
+    applyPromoBtn.addEventListener("click", handleApplyCoupon);
+    promoInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        handleApplyCoupon();
+      }
     });
 
     $("checkoutBtn").addEventListener("click", openCheckoutModal);
@@ -1598,9 +1858,10 @@
     });
 
     document.addEventListener("click", () => {
-      const dropdown = $("userDropdown");
-      if (dropdown && !dropdown.classList.contains("hidden")) {
-        dropdown.classList.add("hidden");
+      const menuRoot = $("userMenuRoot");
+      if (menuRoot && menuRoot.classList.contains("is-open")) {
+        menuRoot.classList.remove("is-open");
+        $("userMenuToggle")?.setAttribute("aria-expanded", "false");
       }
     });
 

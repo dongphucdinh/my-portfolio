@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=20261215c" />
+  <link rel="stylesheet" href="style.css?v=20261215d" />
 </head>
 <body>
   <!-- Top Announcement Bar -->
@@ -27,10 +27,53 @@
 
       <nav class="nav" aria-label="Danh mục chính">
         <button class="nav-link active" data-category="all">Tất cả</button>
-        <button class="nav-link" data-category="ao-thun">Áo thun</button>
-        <button class="nav-link" data-category="so-mi">Áo sơ mi</button>
-        <button class="nav-link" data-category="quan">Quần</button>
-        <button class="nav-link" data-category="ao-khoac">Áo khoác</button>
+
+        <!-- Lucian #413 Product Dropdown -->
+        <div class="u413" id="productDropdown">
+          <button class="u413-tr" id="productDropdownTrigger" type="button" aria-expanded="false">
+            Danh mục
+            <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.8 6 7.8l3-3"/></svg>
+          </button>
+          <div class="u413-pn" id="productDropdownPanel" role="region" aria-label="Danh mục sản phẩm">
+            <span class="u413-hl" id="productDropdownHl" aria-hidden="true"></span>
+            <ul class="u413-ls">
+              <li>
+                <a class="u413-it" href="#catalog" data-dropdown-cat="ao-thun" style="--i:0">
+                  <span class="u413-ic u413-c1" aria-hidden="true">
+                    <svg viewBox="0 0 18 18"><path d="M5.5 3.2 2.5 5.4l1.6 2.4 1.9-1v7.8h6V6.8l1.9 1 1.6-2.4-3-2.2a3.6 3.6 0 0 1-7 0z"/></svg>
+                  </span>
+                  <span><b>Áo thun</b><small>Cotton 250GSM, Polo, Oversize</small></span>
+                </a>
+              </li>
+              <li>
+                <a class="u413-it" href="#catalog" data-dropdown-cat="so-mi" style="--i:1">
+                  <span class="u413-ic u413-c2" aria-hidden="true">
+                    <svg viewBox="0 0 18 18"><path d="M6 3h6l3 3.2-1.8 2-1.2-.8V15H6V7.4l-1.2.8-1.8-2z"/><path d="M9 3v12"/></svg>
+                  </span>
+                  <span><b>Áo sơ mi</b><small>Oxford, Linen Cuba, Flannel</small></span>
+                </a>
+              </li>
+              <li>
+                <a class="u413-it" href="#catalog" data-dropdown-cat="quan" style="--i:2">
+                  <span class="u413-ic u413-c3" aria-hidden="true">
+                    <svg viewBox="0 0 18 18"><path d="M5 3h8l.8 12h-3.4L9 8.5 7.6 15H4.2z"/></svg>
+                  </span>
+                  <span><b>Quần</b><small>Jeans Straight, Quần Tây, Short</small></span>
+                </a>
+              </li>
+              <li>
+                <a class="u413-it" href="#catalog" data-dropdown-cat="ao-khoac" style="--i:3">
+                  <span class="u413-ic u413-c4" aria-hidden="true">
+                    <svg viewBox="0 0 18 18"><path d="M6 3h6l3.2 4-1.8 1.8-1.4-.8V15H6V8l-1.4.8L2.8 7z"/><path d="M9 5v10"/></svg>
+                  </span>
+                  <span><b>Áo khoác</b><small>Bomber, Hoodie 380GSM, Denim</small></span>
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <a class="nav-link" href="#contact">Liên hệ</a>
       </nav>
 
       <div class="header-actions">
@@ -348,10 +391,28 @@
     </div>
 
     <div class="drawer-footer" id="cartFooter">
-      <div class="promo-row">
-        <input type="text" id="promoInput" placeholder="Mã giảm giá (VD: GIAM10)" />
-        <button type="button" class="btn btn-outline btn-sm" id="applyPromoBtn">Áp dụng</button>
+      <!-- Lucian #445 Coupon Ticket + Stamp -->
+      <div class="u445" id="couponWidget">
+        <div class="u445-tk" id="couponTicket" title="Bấm để điền nhanh mã ưu đãi">
+          <div class="u445-l" aria-hidden="true">
+            <b id="ticketBadgeVal">10%</b>
+            <small>OFF</small>
+          </div>
+          <div class="u445-r">
+            <b id="ticketTitle">Ưu đãi thành viên</b>
+            <small id="ticketDesc">Áp dụng cho mọi đơn hàng</small>
+            <code id="ticketCode">GIAM10</code>
+          </div>
+          <span class="u445-stamp" aria-hidden="true">Đã áp dụng</span>
+        </div>
+
+        <div class="u445-fd" id="promoField">
+          <input class="u445-in" type="text" id="promoInput" placeholder="Nhập mã giảm giá (VD: GIAM10)" autocomplete="off" spellcheck="false" autocapitalize="characters" maxlength="20" />
+          <button type="button" class="u445-ap" id="applyPromoBtn">Áp dụng</button>
+        </div>
+        <p class="u445-msg" id="promoMsg" aria-live="polite"></p>
       </div>
+
       <div class="summary-line">
         <span>Tạm tính</span>
         <span id="cartSubtotal">0đ</span>
@@ -370,7 +431,10 @@
       </div>
       <div class="summary-total">
         <span>Tổng cộng</span>
-        <strong id="cartTotal">0đ</strong>
+        <div class="u445-pr-inline">
+          <span class="u445-old hidden" id="cartOldTotal">0đ</span>
+          <strong id="cartTotal">0đ</strong>
+        </div>
       </div>
       <button type="button" class="btn btn-primary btn-full" id="checkoutBtn">Tiến hành đặt hàng</button>
     </div>
@@ -518,6 +582,7 @@
   <div class="modal hidden" id="checkoutModal" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle">
     <div class="modal-card modal-checkout">
       <button class="icon-close modal-close" id="closeCheckoutModal" type="button" aria-label="Đóng">&times;</button>
+      <div class="u444-wrap" id="checkoutStepper"></div>
       <h3 id="checkoutTitle">Thông tin đặt hàng</h3>
       <p class="modal-sub">Kiểm tra thông tin nhận hàng trước khi xác nhận.</p>
 
@@ -576,6 +641,7 @@
   <div class="modal hidden" id="vietqrModal" role="dialog" aria-modal="true" aria-labelledby="vietqrTitle">
     <div class="modal-card modal-vietqr">
       <button class="icon-close modal-close" id="closeVietqrModal" type="button" aria-label="Đóng">&times;</button>
+      <div class="u444-wrap" id="vietqrStepper"></div>
       <div class="vietqr-header">
         <span class="badge-cat">Thanh toán chuyển khoản</span>
         <h3 id="vietqrTitle">Quét mã VietQR để thanh toán</h3>
@@ -656,7 +722,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-  <script src="config.js?v=20261215c"></script>
-  <script src="app.js?v=20261215c"></script>
+  <script src="config.js?v=20261215d"></script>
+  <script src="app.js?v=20261215d"></script>
 </body>
 </html>
