@@ -8,8 +8,8 @@
   <meta name="description" content="Cửa hàng thời trang tối giản DINH STORE — Áo thun, áo sơ mi, quần và áo khoác chất lượng cao." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=20261210d" />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=20261215" />
 </head>
 <body>
   <!-- Top Announcement Bar -->
@@ -71,40 +71,105 @@
     <div class="container hero-inner">
       <div class="hero-content">
         <span class="hero-eyebrow">Bộ Sưu Tập 2026</span>
-        <h1 class="hero-title">Thời trang tối giản,<br />mặc đẹp mỗi ngày.</h1>
+        <h1 class="hero-title">Thời trang tối giản,<br /><em>mặc đẹp mỗi ngày.</em></h1>
         <p class="hero-desc">
           Chất liệu cotton thoáng mát, phom dáng hiện đại và dễ phối đồ cho mọi hoàn cảnh — từ đi làm, đi học đến dạo phố cuối tuần.
         </p>
         <div class="hero-cta">
-          <a href="#catalog" class="btn btn-primary">Mua sắm ngay</a>
-          <button type="button" class="btn btn-outline" id="heroLoginBtn">Đăng nhập thành viên</button>
+          <a href="#catalog" class="btn btn-primary btn-lg">
+            <span>Khám phá ngay</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <path d="M5 12h14"></path>
+              <path d="m12 5 7 7-7 7"></path>
+            </svg>
+          </a>
+          <button type="button" class="btn btn-outline btn-lg" id="heroLoginBtn">Đăng nhập thành viên</button>
         </div>
         <div class="hero-stats">
           <div>
             <strong>100%</strong>
-            <span>Cotton cao cấp</span>
+            <span>Cotton tuyển chọn</span>
           </div>
           <div>
             <strong>7 ngày</strong>
-            <span>Đổi trả miễn phí</span>
+            <span>Đổi size miễn phí</span>
           </div>
           <div>
-            <strong>24/7</strong>
-            <span>Hỗ trợ tận tâm</span>
+            <strong>2–5s</strong>
+            <span>VietQR tự động</span>
           </div>
         </div>
       </div>
       <div class="hero-visual">
-        <div class="hero-card">
+        <div class="hero-card" id="heroFeaturedCard" role="button" tabindex="0" aria-label="Xem sản phẩm nổi bật Áo Thun Basic 250GSM">
           <img
             src="https://images.unsplash.com/photo-1489987707025-afc232f7ea0f?auto=format&fit=crop&w=900&q=80"
             alt="Bộ sưu tập quần áo tối giản DINH STORE"
             loading="eager"
           />
           <div class="hero-card-tag">
-            <span>Best Seller</span>
-            <strong>Áo Thun Basic 250GSM</strong>
+            <div>
+              <span>Best Seller</span>
+              <strong>Áo Thun Basic 250GSM</strong>
+            </div>
+            <span class="hero-card-arrow" aria-hidden="true">→</span>
           </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Trust / Benefits Strip -->
+  <section class="benefits-strip" aria-label="Cam kết cửa hàng">
+    <div class="container benefits-grid">
+      <div class="benefit-item">
+        <span class="benefit-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M5 18H3c-.6 0-1-.4-1-1V7c0-.6.4-1 1-1h10c.6 0 1 .4 1 1v11"></path>
+            <path d="M14 9h4l4 4v4c0 .6-.4 1-1 1h-2"></path>
+            <circle cx="7" cy="18" r="2"></circle>
+            <circle cx="17" cy="18" r="2"></circle>
+          </svg>
+        </span>
+        <div>
+          <strong>Giao hàng toàn quốc</strong>
+          <span>Nhanh chóng 2–4 ngày</span>
+        </div>
+      </div>
+      <div class="benefit-item">
+        <span class="benefit-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+            <path d="M3 3v5h5"></path>
+          </svg>
+        </span>
+        <div>
+          <strong>Đổi trả trong 7 ngày</strong>
+          <span>Hỗ trợ đổi size tận nơi</span>
+        </div>
+      </div>
+      <div class="benefit-item">
+        <span class="benefit-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <rect width="20" height="14" x="2" y="5" rx="2"></rect>
+            <line x1="2" x2="22" y1="10" y2="10"></line>
+          </svg>
+        </span>
+        <div>
+          <strong>VietQR tự động 24/7</strong>
+          <span>Xác nhận tức thì 2–5 giây</span>
+        </div>
+      </div>
+      <div class="benefit-item">
+        <span class="benefit-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"></path>
+            <path d="m9 12 2 2 4-4"></path>
+          </svg>
+        </span>
+        <div>
+          <strong>Chất liệu cao cấp</strong>
+          <span>Kiểm hàng trước khi nhận</span>
         </div>
       </div>
     </div>
@@ -196,6 +261,13 @@
     <div class="drawer-header">
       <h3>Giỏ hàng (<span id="drawerCartCount">0</span>)</h3>
       <button class="icon-close" id="closeCartBtn" type="button" aria-label="Đóng giỏ hàng">&times;</button>
+    </div>
+
+    <div class="ship-progress hidden" id="shipProgressBox">
+      <div class="ship-progress-text" id="shipProgressText"></div>
+      <div class="ship-progress-track">
+        <div class="ship-progress-fill" id="shipProgressFill" style="width: 0%"></div>
+      </div>
     </div>
 
     <div class="drawer-body" id="cartItems">
@@ -465,6 +537,13 @@
     </div>
   </div>
 
+  <!-- Back to top -->
+  <button type="button" class="back-to-top" id="backToTopBtn" aria-label="Lên đầu trang">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+      <path d="m18 15-6-6-6 6"></path>
+    </svg>
+  </button>
+
   <!-- Toast Container -->
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
@@ -472,7 +551,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-  <script src="config.js?v=20261210e"></script>
-  <script src="app.js?v=20261210e"></script>
+  <script src="config.js?v=20261215"></script>
+  <script src="app.js?v=20261215"></script>
 </body>
 </html>

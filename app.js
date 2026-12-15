@@ -584,6 +584,25 @@
     return list;
   }
 
+  const COLOR_HEX = {
+    "Đen": "#1c1917",
+    "Trắng": "#fafaf9",
+    "Be": "#d8cab8",
+    "Kem": "#efe7d6",
+    "Xanh Navy": "#1e3a5f",
+    "Xám": "#8c8984",
+    "Xám Than": "#434242",
+    "Xám Chì": "#5c5b59",
+    "Xám Tiêu": "#9a9894",
+    "Nâu Đất": "#7a543e",
+    "Xanh Nhạt": "#a7c4dc",
+    "Đen Trắng": "#2b2b2b",
+    "Xanh Rêu": "#4b5e4a",
+    "Xanh Classic": "#395c85",
+    "Đen Wash": "#383635",
+    "Xanh Indigo": "#283c63",
+  };
+
   function renderProducts() {
     const grid = $("productGrid");
     const emptyState = $("emptyState");
@@ -601,8 +620,8 @@
     emptyState.classList.add("hidden");
     grid.innerHTML = list
       .map(
-        (p) => `
-      <article class="product-card" data-id="${p.id}">
+        (p, idx) => `
+      <article class="product-card" data-id="${p.id}" style="animation-delay:${Math.min(idx * 40, 320)}ms;">
         <div class="product-thumb" data-action="detail" data-id="${p.id}">
           <img src="${p.image}" alt="${escapeHTML(p.name)}" loading="lazy" />
           ${
@@ -612,9 +631,26 @@
                 )}</span>`
               : ""
           }
+          <div class="product-quick-overlay">
+            <button type="button" class="quick-overlay-btn" data-action="detail" data-id="${p.id}">Xem nhanh</button>
+            <button type="button" class="quick-overlay-btn" data-action="quick-add" data-id="${p.id}">+ Thêm giỏ</button>
+          </div>
         </div>
         <div class="product-body">
-          <span class="product-cat">${escapeHTML(CATEGORY_LABELS[p.category])}</span>
+          <div class="product-cat-row">
+            <span class="product-cat">${escapeHTML(CATEGORY_LABELS[p.category])}</span>
+            <span class="swatch-row" aria-label="Màu sắc có sẵn">
+              ${p.colors
+                .slice(0, 4)
+                .map(
+                  (c) =>
+                    `<span class="swatch-dot" title="${escapeHTML(c)}" style="background:${
+                      COLOR_HEX[c] || "#b85d3b"
+                    };"></span>`
+                )
+                .join("")}
+            </span>
+          </div>
           <h3 class="product-name" data-action="detail" data-id="${p.id}">${escapeHTML(p.name)}</h3>
           <div class="product-price-row">
             <span class="price-current">${formatVND(p.price)}</span>
@@ -665,7 +701,25 @@
     const shipping = afterDiscount === 0 || afterDiscount >= freeShipMin ? 0 : shippingFee;
     const total = afterDiscount + shipping;
     const count = state.cart.reduce((sum, item) => sum + item.qty, 0);
-    return { subtotal, storeDiscount, storePct, discount: couponDiscount, shipping, total, count };
+    return {
+      subtotal,
+      storeDiscount,
+      storePct,
+      discount: couponDiscount,
+      afterDiscount,
+      freeShipMin,
+      shipping,
+      total,
+      count,
+    };
+  }
+
+  function bumpCartButton() {
+    const btn = $("openCartBtn");
+    if (!btn) return;
+    btn.classList.remove("bump");
+    void btn.offsetWidth;
+    btn.classList.add("bump");
   }
 
   function addToCart(product, color, size, qty = 1) {
@@ -687,6 +741,7 @@
     }
     saveCart();
     renderCart();
+    bumpCartButton();
     showToast(`Đã thêm "${product.name}" (${size}) vào giỏ hàng.`);
   }
 
@@ -708,14 +763,26 @@
   }
 
   function renderCart() {
-    const { subtotal, storeDiscount, storePct, discount, shipping, total, count } = getCartTotals();
+    const {
+      subtotal,
+      storeDiscount,
+      storePct,
+      discount,
+      afterDiscount,
+      freeShipMin,
+      shipping,
+      total,
+      count,
+    } = getCartTotals();
     $("cartBadge").textContent = count;
     $("drawerCartCount").textContent = count;
 
     const listEl = $("cartItems");
     const footerEl = $("cartFooter");
+    const shipBox = $("shipProgressBox");
 
     if (state.cart.length === 0) {
+      if (shipBox) shipBox.classList.add("hidden");
       listEl.innerHTML = `
         <div class="cart-empty">
           <p>Giỏ hàng của bạn đang trống.</p>
@@ -725,6 +792,26 @@
       footerEl.classList.add("hidden");
       $("continueShopBtn")?.addEventListener("click", closeAllOverlays);
       return;
+    }
+
+    if (shipBox && freeShipMin > 0) {
+      shipBox.classList.remove("hidden");
+      const pct = Math.min(100, Math.round((afterDiscount / freeShipMin) * 100));
+      const remaining = Math.max(0, freeShipMin - afterDiscount);
+      const textEl = $("shipProgressText");
+      const fillEl = $("shipProgressFill");
+      fillEl.style.width = `${pct}%`;
+      if (remaining === 0) {
+        textEl.className = "ship-progress-text done";
+        textEl.innerHTML = "✓ Chúc mừng! Đơn hàng được <strong>Miễn phí vận chuyển</strong>";
+        fillEl.classList.add("done");
+      } else {
+        textEl.className = "ship-progress-text";
+        textEl.innerHTML = `Mua thêm <strong>${formatVND(remaining)}</strong> để được <strong>Miễn phí vận chuyển</strong>`;
+        fillEl.classList.remove("done");
+      }
+    } else if (shipBox) {
+      shipBox.classList.add("hidden");
     }
 
     footerEl.classList.remove("hidden");
@@ -1170,6 +1257,37 @@
         openAuthModal("login");
       }
     });
+
+    // Hero featured Best Seller card -> open detail modal
+    const heroCard = $("heroFeaturedCard");
+    if (heroCard) {
+      heroCard.addEventListener("click", () => openProductModal("at-01"));
+      heroCard.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openProductModal("at-01");
+        }
+      });
+    }
+
+    // Header scroll shadow & back-to-top visibility
+    const headerEl = document.querySelector(".header");
+    const backToTopBtn = $("backToTopBtn");
+    window.addEventListener(
+      "scroll",
+      () => {
+        const y = window.scrollY;
+        if (headerEl) headerEl.classList.toggle("scrolled", y > 16);
+        if (backToTopBtn) backToTopBtn.classList.toggle("visible", y > 420);
+      },
+      { passive: true }
+    );
+
+    if (backToTopBtn) {
+      backToTopBtn.addEventListener("click", () => {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    }
 
     // Product grid delegation
     $("productGrid").addEventListener("click", (e) => {
