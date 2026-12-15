@@ -381,6 +381,7 @@
       btn.removeAttribute("aria-busy");
       btn.classList.add("is-ok");
       fitLabel(2);
+      setHuddleMood("happy");
       showToast(`Đăng nhập Google thành công! Xin chào ${state.user.name}.`);
 
       setTimeout(() => {
@@ -1143,6 +1144,7 @@
   function openAuthModal(tab = "login") {
     closeAllOverlays();
     switchAuthTab(tab);
+    setHuddleMood("idle");
     const loginErr = $("loginError");
     if (loginErr) {
       loginErr.textContent = "";
@@ -1918,6 +1920,7 @@
         const show = loginEyeBtn.getAttribute("aria-pressed") !== "true";
         loginEyeBtn.setAttribute("aria-pressed", String(show));
         loginPassIn.type = show ? "text" : "password";
+        updateHuddleMood();
       });
     }
 
@@ -1956,12 +1959,14 @@
             ? "Email hoặc mật khẩu không đúng. Vui lòng kiểm tra lại."
             : "Vui lòng nhập đúng định dạng email.";
           loginMsgEl.classList.add("is-on");
+          setHuddleMood("error");
           targetIn.focus({ preventScroll: true });
           return;
         }
 
         loginMsgEl.classList.remove("is-on");
         loginGoBtn.classList.add("is-ok");
+        setHuddleMood("happy");
         saveSession({ id: found.id, name: found.name, email: found.email });
         renderAuthArea();
         showToast(`Xin chào, ${found.name}!`);
@@ -2162,6 +2167,93 @@
     });
   }
 
+  // ====== HUDDLE CHARACTERS (WATCH THEM LOOK AWAY) ======
+  const HUDDLE_CAPTIONS = {
+    idle: "Nhập mật khẩu thử xem tụi mình làm gì nhé",
+    nosy: "Ồ, đang gõ email kìa… ngó xíu thôi!",
+    shy: "Đang nhập mật khẩu rồi, nhắm mắt lại liền!",
+    exposed: "Á hiện mật khẩu kìa! Quay đi không nhìn trộm đâu!",
+    error: "Úi, sai email hoặc mật khẩu rồi bạn ơi!",
+    happy: "Đăng nhập thành công! Chào mừng bạn quay lại!",
+  };
+
+  function setHuddleMood(mood) {
+    const stage = $("huddleStage");
+    const cap = $("huddleCaption");
+    if (!stage) return;
+    stage.dataset.mood = mood;
+    if (cap && HUDDLE_CAPTIONS[mood]) {
+      cap.textContent = HUDDLE_CAPTIONS[mood];
+    }
+    if (mood !== "idle") {
+      stage.querySelectorAll(".pupil, .pupil-solo").forEach((p) => {
+        p.style.transform = "";
+      });
+    }
+  }
+
+  function updateHuddleMood() {
+    const loginEmail = $("loginEmail");
+    const loginPass = $("loginPassword");
+    const regName = $("regName");
+    const regEmail = $("regEmail");
+    const regPass = $("regPassword");
+    const active = document.activeElement;
+
+    const passRevealed = loginPass && loginPass.type === "text" && loginPass.value.length > 0;
+    if (passRevealed) {
+      setHuddleMood("exposed");
+      return;
+    }
+    if (active === loginPass || active === regPass) {
+      setHuddleMood("shy");
+      return;
+    }
+    if (active === loginEmail || active === regEmail || active === regName) {
+      setHuddleMood("nosy");
+      return;
+    }
+    setHuddleMood("idle");
+  }
+
+  function initHuddleCharacters() {
+    const stage = $("huddleStage");
+    const authModal = $("authModal");
+    if (!stage || !authModal) return;
+
+    const trackedInputs = [
+      $("loginEmail"),
+      $("loginPassword"),
+      $("regName"),
+      $("regEmail"),
+      $("regPassword"),
+    ].filter(Boolean);
+
+    trackedInputs.forEach((inp) => {
+      inp.addEventListener("focus", updateHuddleMood);
+      inp.addEventListener("input", updateHuddleMood);
+      inp.addEventListener("blur", () => setTimeout(updateHuddleMood, 80));
+    });
+
+    // Smooth eye tracking toward mouse pointer while in idle mood
+    const pupils = stage.querySelectorAll(".pupil, .pupil-solo");
+    authModal.addEventListener("pointermove", (e) => {
+      if (stage.dataset.mood !== "idle") return;
+      const rect = stage.getBoundingClientRect();
+      const cx = rect.left + rect.width * 0.5;
+      const cy = rect.top + rect.height * 0.55;
+      const dx = e.clientX - cx;
+      const dy = e.clientY - cy;
+      const angle = Math.atan2(dy, dx);
+      const dist = Math.min(1, Math.hypot(dx, dy) / 220);
+      const ox = Math.cos(angle) * 3.2 * dist;
+      const oy = Math.sin(angle) * 2.4 * dist;
+      pupils.forEach((p) => {
+        p.style.transform = `translate(${ox.toFixed(1)}px, ${oy.toFixed(1)}px)`;
+      });
+    });
+  }
+
   // ====== INIT ======
   function init() {
     getUsers(); // ensure demo account exists
@@ -2174,6 +2266,7 @@
     renderProducts();
     renderCart();
     bindEvents();
+    initHuddleCharacters();
   }
 
   init();

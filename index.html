@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=20261215d" />
+  <link rel="stylesheet" href="style.css?v=20261215e" />
 </head>
 <body>
   <!-- Top Announcement Bar -->
@@ -480,101 +480,185 @@
     </div>
   </div>
 
-  <!-- Auth Modal (Login / Register) -->
+  <!-- Auth Modal (Login / Register with Huddle Watch-Them-Look-Away Characters) -->
   <div class="modal hidden" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
-    <div class="modal-card modal-auth">
+    <div class="modal-card modal-auth-split">
       <button class="icon-close modal-close" id="closeAuthModal" type="button" aria-label="Đóng">&times;</button>
-      <div class="auth-header">
-        <div class="logo">
-          <span class="logo-mark">D</span>
-          <span class="logo-text">DINH STORE</span>
+
+      <!-- Left Stage: 4 Reactive Geometric Characters -->
+      <div class="huddle-stage" id="huddleStage" data-mood="idle" aria-hidden="true">
+        <svg class="huddle-svg" viewBox="0 0 320 260" fill="none">
+          <!-- 1. Purple Tall Rectangle (Back Left) -->
+          <g class="mate mate-purple">
+            <rect x="64" y="68" width="76" height="162" rx="14" fill="#6A57F2" />
+            <g class="mate-face">
+              <!-- Open eyes -->
+              <g class="eyes-open">
+                <circle class="eye-bg" cx="92" cy="108" r="7" fill="#FFFFFF" />
+                <circle class="eye-bg" cx="116" cy="108" r="7" fill="#FFFFFF" />
+                <circle class="pupil" cx="92" cy="108" r="3.4" fill="#16151B" />
+                <circle class="pupil" cx="116" cy="108" r="3.4" fill="#16151B" />
+              </g>
+              <!-- Shut eyes -->
+              <g class="eyes-shut">
+                <path d="M86 109c3-4 9-4 12 0" stroke="#16151B" stroke-width="2.6" stroke-linecap="round" />
+                <path d="M110 109c3-4 9-4 12 0" stroke="#16151B" stroke-width="2.6" stroke-linecap="round" />
+              </g>
+              <!-- Mouth -->
+              <path class="mate-mouth" d="M98 124c3 3.5 9 3.5 12 0" stroke="#16151B" stroke-width="2.4" stroke-linecap="round" />
+            </g>
+          </g>
+
+          <!-- 2. Black Rounded Pill (Back Right) -->
+          <g class="mate mate-black">
+            <rect x="136" y="106" width="58" height="128" rx="16" fill="#1D1C24" />
+            <g class="mate-face">
+              <g class="eyes-open">
+                <circle class="eye-bg" cx="155" cy="138" r="6" fill="#FFFFFF" />
+                <circle class="eye-bg" cx="176" cy="138" r="6" fill="#FFFFFF" />
+                <circle class="pupil" cx="155" cy="138" r="2.9" fill="#16151B" />
+                <circle class="pupil" cx="176" cy="138" r="2.9" fill="#16151B" />
+              </g>
+              <g class="eyes-shut">
+                <path d="M150 139c2.5-3.5 7.5-3.5 10 0" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" />
+                <path d="M171 139c2.5-3.5 7.5-3.5 10 0" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" />
+              </g>
+              <path class="mate-mouth" d="M161 154h9" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" />
+            </g>
+          </g>
+
+          <!-- 3. Yellow Capsule (Front Right) -->
+          <g class="mate mate-yellow">
+            <path d="M186 168a32 32 0 0 1 64 0v66h-64v-66z" fill="#F5C73B" />
+            <g class="mate-face">
+              <g class="eyes-open">
+                <circle class="pupil-solo" cx="206" cy="166" r="3.6" fill="#16151B" />
+                <circle class="pupil-solo" cx="226" cy="166" r="3.6" fill="#16151B" />
+              </g>
+              <g class="eyes-shut">
+                <path d="M201 167c2.5-3.5 7.5-3.5 10 0" stroke="#16151B" stroke-width="2.4" stroke-linecap="round" />
+                <path d="M221 167c2.5-3.5 7.5-3.5 10 0" stroke="#16151B" stroke-width="2.4" stroke-linecap="round" />
+              </g>
+              <path class="mate-mouth" d="M210 180h16" stroke="#16151B" stroke-width="2.4" stroke-linecap="round" />
+            </g>
+          </g>
+
+          <!-- 4. Orange Semicircle (Front Left) -->
+          <g class="mate mate-orange">
+            <path d="M40 234a76 76 0 0 1 152 0z" fill="#F46E2E" />
+            <g class="mate-face">
+              <g class="eyes-open">
+                <circle class="pupil-solo" cx="98" cy="198" r="4.2" fill="#16151B" />
+                <circle class="pupil-solo" cx="132" cy="198" r="4.2" fill="#16151B" />
+              </g>
+              <g class="eyes-shut">
+                <path d="M92 199c3-4 9-4 12 0" stroke="#16151B" stroke-width="2.6" stroke-linecap="round" />
+                <path d="M126 199c3-4 9-4 12 0" stroke="#16151B" stroke-width="2.6" stroke-linecap="round" />
+              </g>
+              <path class="mate-mouth" d="M107 212c4 5 12 5 16 0" stroke="#16151B" stroke-width="2.6" stroke-linecap="round" />
+            </g>
+          </g>
+
+          <!-- Ground shadow -->
+          <ellipse cx="146" cy="238" rx="116" ry="6" fill="rgba(22,21,27,0.08)" />
+        </svg>
+        <p class="huddle-caption" id="huddleCaption">Nhập mật khẩu thử xem tụi mình làm gì nhé</p>
+      </div>
+
+      <!-- Right Panel: Auth Forms -->
+      <div class="auth-panel-right">
+        <div class="auth-header">
+          <div class="logo">
+            <span class="logo-mark">D</span>
+            <span class="logo-text">DINH STORE</span>
+          </div>
+          <h3 id="authModalTitle">Chào mừng trở lại</h3>
+          <p id="authModalSubtitle">Đăng nhập để đặt hàng và theo dõi đơn hàng của bạn.</p>
         </div>
-        <h3 id="authModalTitle">Chào mừng trở lại</h3>
-        <p id="authModalSubtitle">Đăng nhập để đặt hàng và theo dõi đơn hàng của bạn.</p>
-      </div>
 
-      <div class="auth-tabs">
-        <button type="button" class="auth-tab active" data-auth-tab="login">Đăng nhập</button>
-        <button type="button" class="auth-tab" data-auth-tab="register">Đăng ký</button>
-      </div>
-
-      <!-- Google Sign-In Button (Lucian #401) -->
-      <div class="u401-wrap">
-        <button type="button" class="u401-b" id="googleLoginBtn">
-          <span class="u401-ic" aria-hidden="true">
-            <svg class="u401-g" viewBox="0 0 48 48">
-              <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
-              <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
-              <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
-              <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
-            </svg>
-            <svg class="u401-arc" viewBox="0 0 20 20">
-              <g>
-                <circle cx="10" cy="10" r="8" stroke="#EA4335" stroke-dashoffset="0"/>
-                <circle cx="10" cy="10" r="8" stroke="#4285F4" stroke-dashoffset="-12.57"/>
-                <circle cx="10" cy="10" r="8" stroke="#34A853" stroke-dashoffset="-25.13"/>
-                <circle cx="10" cy="10" r="8" stroke="#FBBC05" stroke-dashoffset="-37.7"/>
-              </g>
-            </svg>
-            <svg class="u401-ck" viewBox="0 0 20 20"><path d="M4.8 10.4l3.4 3.4 7-7.4"/></svg>
-          </span>
-          <span class="u401-lb" id="googleBtnLabel">
-            <span class="s0">Tiếp tục với Google</span>
-            <span class="s1" aria-hidden="true">Đang kết nối…</span>
-            <span class="s2" aria-hidden="true">Đã đăng nhập</span>
-          </span>
-        </button>
-      </div>
-      <div class="form-error hidden" id="googleError"></div>
-
-      <div class="auth-divider"><span>hoặc dùng email</span></div>
-
-      <!-- Login Form (Lucian #403) -->
-      <form id="loginForm" class="u403-form" novalidate>
-        <div class="u403-f" id="loginEmailField">
-          <input class="u403-in" type="email" id="loginEmail" autocomplete="email" spellcheck="false" required />
-          <label for="loginEmail">Email</label>
+        <div class="auth-tabs">
+          <button type="button" class="auth-tab active" data-auth-tab="login">Đăng nhập</button>
+          <button type="button" class="auth-tab" data-auth-tab="register">Đăng ký</button>
         </div>
-        <div class="u403-f u403-pw" id="loginPassField">
-          <input class="u403-in" type="password" id="loginPassword" autocomplete="current-password" required />
-          <label for="loginPassword">Mật khẩu</label>
-          <button type="button" class="u403-eye" id="toggleLoginEye" aria-label="Hiện mật khẩu" aria-pressed="false">
-            <svg viewBox="0 0 20 20" aria-hidden="true">
-              <g class="lid">
-                <path d="M2 10s3-5.2 8-5.2S18 10 18 10s-3 5.2-8 5.2S2 10 2 10z"/>
-                <circle cx="10" cy="10" r="2.4"/>
-              </g>
-              <g class="lash">
-                <path d="M3 10.4c2 2.4 4.4 3.4 7 3.4s5-1 7-3.4M6 13l-1 1.6M10 14v1.8M14 13l1 1.6"/>
-              </g>
-            </svg>
+
+        <!-- Google Sign-In Button (Lucian #401) -->
+        <div class="u401-wrap">
+          <button type="button" class="u401-b" id="googleLoginBtn">
+            <span class="u401-ic" aria-hidden="true">
+              <svg class="u401-g" viewBox="0 0 48 48">
+                <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+                <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+                <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+                <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+              </svg>
+              <svg class="u401-arc" viewBox="0 0 20 20">
+                <g>
+                  <circle cx="10" cy="10" r="8" stroke="#EA4335" stroke-dashoffset="0"/>
+                  <circle cx="10" cy="10" r="8" stroke="#4285F4" stroke-dashoffset="-12.57"/>
+                  <circle cx="10" cy="10" r="8" stroke="#34A853" stroke-dashoffset="-25.13"/>
+                  <circle cx="10" cy="10" r="8" stroke="#FBBC05" stroke-dashoffset="-37.7"/>
+                </g>
+              </svg>
+              <svg class="u401-ck" viewBox="0 0 20 20"><path d="M4.8 10.4l3.4 3.4 7-7.4"/></svg>
+            </span>
+            <span class="u401-lb" id="googleBtnLabel">
+              <span class="s0">Tiếp tục với Google</span>
+              <span class="s1" aria-hidden="true">Đang kết nối…</span>
+              <span class="s2" aria-hidden="true">Đã đăng nhập</span>
+            </span>
           </button>
         </div>
-        <p class="u403-msg" id="loginError" aria-live="polite"></p>
-        <button type="submit" class="u403-go" id="loginSubmitBtn">
-          <span>Đăng nhập</span>
-          <i aria-hidden="true"></i>
-          <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M5.5 11.5l4 4L17 7.5"/></svg>
-        </button>
-      </form>
+        <div class="form-error hidden" id="googleError"></div>
 
-      <!-- Register Form -->
-      <form id="registerForm" class="auth-form hidden">
-        <div class="form-group">
-          <label for="regName">Họ và tên</label>
-          <input type="text" id="regName" required placeholder="Nguyễn Văn A" autocomplete="name" />
-        </div>
-        <div class="form-group">
-          <label for="regEmail">Email</label>
-          <input type="email" id="regEmail" required placeholder="ban@example.com" autocomplete="email" />
-        </div>
-        <div class="form-group">
-          <label for="regPassword">Mật khẩu (tối thiểu 6 ký tự)</label>
-          <input type="password" id="regPassword" required minlength="6" placeholder="Tạo mật khẩu" autocomplete="new-password" />
-        </div>
-        <div class="form-error hidden" id="registerError"></div>
-        <button type="submit" class="btn btn-primary btn-full">Tạo tài khoản</button>
-      </form>
+        <div class="auth-divider"><span>hoặc dùng email</span></div>
+
+        <!-- Login Form (Lucian #403) -->
+        <form id="loginForm" class="u403-form" novalidate>
+          <div class="u403-f" id="loginEmailField">
+            <input class="u403-in" type="email" id="loginEmail" autocomplete="email" spellcheck="false" required />
+            <label for="loginEmail">Email</label>
+          </div>
+          <div class="u403-f u403-pw" id="loginPassField">
+            <input class="u403-in" type="password" id="loginPassword" autocomplete="current-password" required />
+            <label for="loginPassword">Mật khẩu</label>
+            <button type="button" class="u403-eye" id="toggleLoginEye" aria-label="Hiện mật khẩu" aria-pressed="false">
+              <svg viewBox="0 0 20 20" aria-hidden="true">
+                <g class="lid">
+                  <path d="M2 10s3-5.2 8-5.2S18 10 18 10s-3 5.2-8 5.2S2 10 2 10z"/>
+                  <circle cx="10" cy="10" r="2.4"/>
+                </g>
+                <g class="lash">
+                  <path d="M3 10.4c2 2.4 4.4 3.4 7 3.4s5-1 7-3.4M6 13l-1 1.6M10 14v1.8M14 13l1 1.6"/>
+                </g>
+              </svg>
+            </button>
+          </div>
+          <p class="u403-msg" id="loginError" aria-live="polite"></p>
+          <button type="submit" class="u403-go" id="loginSubmitBtn">
+            <span>Đăng nhập</span>
+            <i aria-hidden="true"></i>
+            <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M5.5 11.5l4 4L17 7.5"/></svg>
+          </button>
+        </form>
+
+        <!-- Register Form -->
+        <form id="registerForm" class="auth-form hidden">
+          <div class="form-group">
+            <label for="regName">Họ và tên</label>
+            <input type="text" id="regName" required placeholder="Nguyễn Văn A" autocomplete="name" />
+          </div>
+          <div class="form-group">
+            <label for="regEmail">Email</label>
+            <input type="email" id="regEmail" required placeholder="ban@example.com" autocomplete="email" />
+          </div>
+          <div class="form-group">
+            <label for="regPassword">Mật khẩu (tối thiểu 6 ký tự)</label>
+            <input type="password" id="regPassword" required minlength="6" placeholder="Tạo mật khẩu" autocomplete="new-password" />
+          </div>
+          <div class="form-error hidden" id="registerError"></div>
+          <button type="submit" class="btn btn-primary btn-full">Tạo tài khoản</button>
+        </form>
+      </div>
     </div>
   </div>
 
@@ -722,7 +806,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-  <script src="config.js?v=20261215d"></script>
-  <script src="app.js?v=20261215d"></script>
+  <script src="config.js?v=20261215e"></script>
+  <script src="app.js?v=20261215e"></script>
 </body>
 </html>
