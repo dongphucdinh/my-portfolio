@@ -12,6 +12,12 @@
     "Hoàn thành",
     "Đã hủy",
   ];
+  const TAB_TITLES = {
+    overview: "Tổng quan",
+    orders: "Quản lý đơn hàng",
+    promos: "Ưu đãi & Mã giảm giá",
+    customers: "Khách hàng",
+  };
 
   let auth = null;
   let db = null;
@@ -19,16 +25,25 @@
   let unsubscribeCoupons = null;
 
   const state = {
+    activeTab: "overview",
     orders: [],
     coupons: [],
     filterStatus: "all",
     search: "",
+    customerSearch: "",
   };
 
   const $ = (id) => document.getElementById(id);
 
   function formatVND(amount) {
     return Number(amount || 0).toLocaleString("vi-VN") + "đ";
+  }
+
+  function formatShortVND(amount) {
+    const n = Number(amount || 0);
+    if (n >= 1000000) return (n / 1000000).toFixed(1).replace(/\.0$/, "") + "tr";
+    if (n >= 1000) return Math.round(n / 1000) + "k";
+    return String(n);
   }
 
   function escapeHTML(str) {
@@ -61,26 +76,151 @@
     return "";
   }
 
-  function renderStats() {
-    const total = state.orders.length;
-    const pendingVerify = state.orders.filter(
+  // ====== TAB NAVIGATION & MOBILE SIDEBAR ======
+  function switchTab(tab) {
+    state.activeTab = tab;
+    document.querySelectorAll("[data-admin-tab]").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.adminTab === tab);
+    });
+    $("tabOverview").classList.toggle("hidden", tab !== "overview");
+    $("tabOrders").classList.toggle("hidden", tab !== "orders");
+    $("tabPromos").classList.toggle("hidden", tab !== "promos");
+    $("tabCustomers").classList.toggle("hidden", tab !== "customers");
+    if ($("topbarTitle")) $("topbarTitle").textContent = TAB_TITLES[tab] || "Quản trị";
+    closeMobileSidebar();
+  }
+
+  function openMobileSidebar() {
+    $("adminSidebar")?.classList.add("open");
+    $("sidebarBackdrop")?.classList.remove("hidden");
+  }
+
+  function closeMobileSidebar() {
+    $("adminSidebar")?.classList.remove("open");
+    $("sidebarBackdrop")?.classList.add("hidden");
+  }
+
+  // ====== KPI, CHARTS & OVERVIEW ======
+  function renderOverview() {
+    const orders = state.orders;
+    const total = orders.length;
+    const pendingVerify = orders.filter(
       (o) => o.status === "Chờ xác nhận thanh toán" || o.status === "Chờ thanh toán"
     ).length;
-    const paid = state.orders.filter(
+    const paid = orders.filter(
       (o) => o.status === "Đã thanh toán" || o.status === "Hoàn thành"
     ).length;
-    const revenue = state.orders
-      .filter((o) => o.status !== "Đã hủy")
-      .reduce((sum, o) => sum + Number(o.total || 0), 0);
+    const shipping = orders.filter((o) => o.status === "Đang giao").length;
+    const cancelled = orders.filter((o) => o.status === "Đã hủy").length;
+    const validOrders = orders.filter((o) => o.status !== "Đã hủy");
+    const revenue = validOrders.reduce((sum, o) => sum + Number(o.total || 0), 0);
+    const avgOrder = validOrders.length > 0 ? Math.round(revenue / validOrders.length) : 0;
+    const paidRate = total > 0 ? Math.round((paid / total) * 100) : 0;
 
     $("statTotalOrders").textContent = total;
     $("statPendingVerify").textContent = pendingVerify;
     $("statPaidOrders").textContent = paid;
     $("statRevenue").textContent = formatVND(revenue);
+    $("statAvgOrder").textContent = `TB: ${formatVND(avgOrder)} / đơn`;
+    $("statPaidRate").textContent = `Tỷ lệ hoàn tất: ${paidRate}%`;
+    $("navPendingBadge").textContent = pendingVerify;
+    $("breakdownTotalLabel").textContent = `${total} đơn`;
+
+    // 7-day Revenue Bar Chart
+    const chartEl = $("revenueChart");
+    if (chartEl) {
+      const days = [];
+      const now = new Date();
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date(now);
+        d.setDate(now.getDate() - i);
+        const key = d.toISOString().slice(0, 10);
+        const label = `${String(d.getDate()).padStart(2, "0")}/${String(d.getMonth() + 1).padStart(2, "0")}`;
+        days.push({ key, label, amount: 0 });
+      }
+      validOrders.forEach((o) => {
+        if (!o.createdAtMs) return;
+        const key = new Date(o.createdAtMs).toISOString().slice(0, 10);
+        const bucket = days.find((d) => d.key === key);
+        if (bucket) bucket.amount += Number(o.total || 0);
+      });
+      const maxVal = Math.max(1, ...days.map((d) => d.amount));
+      chartEl.innerHTML = days
+        .map((d) => {
+          const pct = Math.max(4, Math.round((d.amount / maxVal) * 100));
+          return `
+            <div class="chart-col" title="${d.label}: ${formatVND(d.amount)}">
+              <span class="chart-val">${d.amount > 0 ? formatShortVND(d.amount) : "0"}</span>
+              <div class="chart-bar-wrap">
+                <div class="chart-bar" style="height:${d.amount > 0 ? pct : 3}%;"></div>
+              </div>
+              <span class="chart-day">${d.label}</span>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    // Status Breakdown
+    const bdEl = $("statusBreakdown");
+    if (bdEl) {
+      const rows = [
+        { label: "Đã thanh toán / Hoàn thành", count: paid, cls: "ok" },
+        { label: "Chờ thanh toán / Xác nhận CK", count: pendingVerify, cls: "warn" },
+        { label: "Đang giao hàng", count: shipping, cls: "blue" },
+        { label: "Đã hủy", count: cancelled, cls: "cancel" },
+      ];
+      bdEl.innerHTML = rows
+        .map((r) => {
+          const pct = total > 0 ? Math.round((r.count / total) * 100) : 0;
+          return `
+            <div class="breakdown-row">
+              <div class="breakdown-meta">
+                <span>${r.label}</span>
+                <strong>${r.count} (${pct}%)</strong>
+              </div>
+              <div class="breakdown-track">
+                <div class="breakdown-fill ${r.cls}" style="width:${pct}%;"></div>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    // Recent Orders Mini Table
+    const recentBody = $("recentOrdersBody");
+    if (recentBody) {
+      const recent = orders.slice(0, 6);
+      if (recent.length === 0) {
+        recentBody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:28px;">Chưa có đơn hàng nào.</td></tr>`;
+      } else {
+        recentBody.innerHTML = recent
+          .map(
+            (o) => `
+          <tr>
+            <td><strong>#${escapeHTML(o.id)}</strong></td>
+            <td>
+              <strong>${escapeHTML(o.recipient || "Khách")}</strong>
+              <div style="font-size:12px;color:var(--text-subtle);">${escapeHTML(o.phone || "")}</div>
+            </td>
+            <td>${escapeHTML(o.payment || "COD")}</td>
+            <td><strong style="font-variant-numeric:tabular-nums;">${formatVND(o.total)}</strong></td>
+            <td><span class="status-pill ${getStatusClass(o.status)}">${escapeHTML(o.status)}</span></td>
+            <td style="color:var(--text-subtle);font-size:12.5px;">${escapeHTML(o.createdAt || "")}</td>
+          </tr>
+        `
+          )
+          .join("");
+      }
+    }
   }
 
+  // ====== ORDERS LIST ======
   function renderOrders() {
-    renderStats();
+    renderOverview();
+    renderCustomers();
+
     const listEl = $("adminOrdersList");
     const q = state.search.trim().toLowerCase();
 
@@ -105,6 +245,7 @@
         const needsConfirmPaid =
           o.payment === "VietQR" &&
           (o.status === "Chờ thanh toán" || o.status === "Chờ xác nhận thanh toán");
+        const ckCode = `DINHSTORE ${o.id}`;
 
         return `
         <article class="admin-order-card" data-order-id="${escapeHTML(o.id)}">
@@ -114,11 +255,11 @@
               <span class="status-pill ${getStatusClass(o.status)}">${escapeHTML(o.status)}</span>
               ${
                 o.payment === "VietQR"
-                  ? `<span class="transfer-tag">CK: DINHSTORE ${escapeHTML(o.id)}</span>`
+                  ? `<button type="button" class="transfer-tag" data-copy-ck="${escapeHTML(ckCode)}" title="Bấm để sao chép nội dung CK">CK: ${escapeHTML(ckCode)}</button>`
                   : `<span class="transfer-tag">COD</span>`
               }
             </div>
-            <span style="font-size:13px;color:var(--text-muted);">${escapeHTML(o.createdAt || "")}</span>
+            <span style="font-size:13px;color:var(--text-subtle);">${escapeHTML(o.createdAt || "")}</span>
           </div>
 
           <div class="admin-order-body">
@@ -181,6 +322,95 @@
       .join("");
   }
 
+  // ====== CUSTOMERS ANALYTICS ======
+  function renderCustomers() {
+    const map = new Map();
+    state.orders.forEach((o) => {
+      const key = (o.userEmail || o.phone || o.recipient || "unknown").toLowerCase();
+      if (!map.has(key)) {
+        map.set(key, {
+          name: o.recipient || "Khách hàng",
+          email: o.userEmail || "—",
+          phone: o.phone || "—",
+          ordersCount: 0,
+          totalSpent: 0,
+          lastOrderAt: o.createdAt || "—",
+          lastOrderMs: o.createdAtMs || 0,
+        });
+      }
+      const c = map.get(key);
+      c.ordersCount += 1;
+      if (o.status !== "Đã hủy") c.totalSpent += Number(o.total || 0);
+      if ((o.createdAtMs || 0) > c.lastOrderMs) {
+        c.lastOrderMs = o.createdAtMs || 0;
+        c.lastOrderAt = o.createdAt || c.lastOrderAt;
+        if (o.recipient) c.name = o.recipient;
+        if (o.phone) c.phone = o.phone;
+      }
+    });
+
+    const customers = Array.from(map.values()).sort((a, b) => b.totalSpent - a.totalSpent);
+    $("navCustomersBadge").textContent = customers.length;
+
+    const q = state.customerSearch.trim().toLowerCase();
+    const filtered = customers.filter(
+      (c) =>
+        !q ||
+        c.name.toLowerCase().includes(q) ||
+        c.email.toLowerCase().includes(q) ||
+        c.phone.toLowerCase().includes(q)
+    );
+
+    const tbody = $("customersTableBody");
+    if (!tbody) return;
+    if (filtered.length === 0) {
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:28px;">Chưa có dữ liệu khách hàng.</td></tr>`;
+      return;
+    }
+
+    tbody.innerHTML = filtered
+      .map(
+        (c) => `
+      <tr>
+        <td><strong>${escapeHTML(c.name)}</strong></td>
+        <td>${escapeHTML(c.email)}</td>
+        <td>${escapeHTML(c.phone)}</td>
+        <td><span class="status-pill">${c.ordersCount} đơn</span></td>
+        <td><strong style="color:var(--accent);font-variant-numeric:tabular-nums;">${formatVND(c.totalSpent)}</strong></td>
+        <td style="color:var(--text-subtle);font-size:12.5px;">${escapeHTML(c.lastOrderAt)}</td>
+      </tr>
+    `
+      )
+      .join("");
+  }
+
+  // ====== CSV EXPORT ======
+  function exportOrdersCsv() {
+    if (!state.orders.length) {
+      showToast("Chưa có đơn hàng nào để xuất.");
+      return;
+    }
+    const headers = ["MaDon", "NgayDat", "KhachHang", "Email", "SDT", "DiaChi", "ThanhToan", "TongTien", "TrangThai"];
+    const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const lines = [
+      headers.join(","),
+      ...state.orders.map((o) =>
+        [o.id, o.createdAt, o.recipient, o.userEmail, o.phone, o.address, o.payment, o.total, o.status]
+          .map(esc)
+          .join(",")
+      ),
+    ];
+    const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `gnodstore-orders-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showToast("Đã xuất file CSV đơn hàng!");
+  }
+
+  // ====== FIRESTORE ACTIONS ======
   async function updateOrderStatus(orderId, newStatus) {
     try {
       await db.collection("orders").doc(orderId).update({ status: newStatus });
@@ -216,7 +446,7 @@
         console.error("Firestore listen error:", err);
         alertEl.innerHTML = `<strong>Chưa đọc được dữ liệu Firestore:</strong> ${escapeHTML(
           err.message
-        )}. Hãy đảm bảo bạn đã tạo Firestore Database và dán Firestore Rules mới nhất.`;
+        )}. Hãy đảm bảo bạn đã dán Firestore Rules mới nhất.`;
         alertEl.classList.remove("hidden");
         $("adminOrdersList").innerHTML = "";
       }
@@ -242,6 +472,7 @@
   }
 
   function renderCoupons() {
+    $("navCouponsBadge").textContent = state.coupons.filter((c) => c.active).length;
     const listEl = $("adminCouponsList");
     if (state.coupons.length === 0) {
       listEl.innerHTML = `
@@ -324,6 +555,7 @@
     );
   }
 
+  // ====== THEME TOGGLE (CIRCULAR REVEAL) ======
   function initAdminTheme() {
     const btn = $("adminThemeToggle");
     const root = document.documentElement;
@@ -356,6 +588,7 @@
     });
   }
 
+  // ====== INIT ======
   function init() {
     initAdminTheme();
     if (!APP_CONFIG.firebase || !window.firebase) {
@@ -376,7 +609,7 @@
         if (unsubscribeCoupons) unsubscribeCoupons();
         $("adminGate").classList.remove("hidden");
         $("adminDashboard").classList.add("hidden");
-        $("adminUserBox").classList.add("hidden");
+        $("gateLogoutWrap").classList.add("hidden");
         $("adminGateError").classList.add("hidden");
         return;
       }
@@ -385,30 +618,99 @@
       if (!ADMIN_EMAILS.includes(email)) {
         $("adminGate").classList.remove("hidden");
         $("adminDashboard").classList.add("hidden");
-        $("adminUserBox").classList.remove("hidden");
+        $("gateLogoutWrap").classList.remove("hidden");
         $("adminGateError").textContent = `Tài khoản ${user.email} không có quyền quản trị. Vui lòng đăng xuất và đăng nhập bằng email chủ shop.`;
         $("adminGateError").classList.remove("hidden");
         return;
       }
 
+      // Render admin profile in sidebar
+      $("adminProfileName").textContent = user.displayName || "Chủ shop";
+      $("adminProfileEmail").textContent = user.email || "";
+      $("adminProfileAv").innerHTML = user.photoURL
+        ? `<img src="${escapeHTML(user.photoURL)}" alt="" referrerpolicy="no-referrer" />`
+        : escapeHTML((user.displayName || "AD").slice(0, 2).toUpperCase());
+
       $("adminGate").classList.add("hidden");
       $("adminDashboard").classList.remove("hidden");
-      $("adminUserBox").classList.remove("hidden");
       startListeningOrders();
       loadStoreSettings();
       startListeningCoupons();
     });
 
-    // Admin Tabs
+    // Sidebar Tabs
     document.querySelectorAll("[data-admin-tab]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const tab = btn.dataset.adminTab;
-        document.querySelectorAll("[data-admin-tab]").forEach((b) => {
-          b.classList.toggle("active", b.dataset.adminTab === tab);
-        });
-        $("tabOrders").classList.toggle("hidden", tab !== "orders");
-        $("tabPromos").classList.toggle("hidden", tab !== "promos");
+      btn.addEventListener("click", () => switchTab(btn.dataset.adminTab));
+    });
+
+    $("jumpOrdersBtn")?.addEventListener("click", () => switchTab("orders"));
+    $("mobileMenuBtn")?.addEventListener("click", openMobileSidebar);
+    $("sidebarBackdrop")?.addEventListener("click", closeMobileSidebar);
+
+    // Auth Actions
+    $("adminGoogleLoginBtn").addEventListener("click", async () => {
+      $("adminGateError").classList.add("hidden");
+      try {
+        const provider = new window.firebase.auth.GoogleAuthProvider();
+        provider.setCustomParameters({ prompt: "select_account" });
+        await auth.signInWithPopup(provider);
+      } catch (err) {
+        $("adminGateError").textContent = "Đăng nhập thất bại: " + (err?.message || "");
+        $("adminGateError").classList.remove("hidden");
+      }
+    });
+
+    const handleLogout = async () => {
+      await auth.signOut();
+      showToast("Đã đăng xuất.");
+    };
+    $("adminLogoutBtn").addEventListener("click", handleLogout);
+    $("gateLogoutBtn")?.addEventListener("click", handleLogout);
+
+    // Orders Filters, Search, Export
+    $("statusFilters").addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-status]");
+      if (!btn) return;
+      state.filterStatus = btn.dataset.status;
+      document.querySelectorAll("#statusFilters .chip").forEach((c) => {
+        c.classList.toggle("active", c.dataset.status === state.filterStatus);
       });
+      renderOrders();
+    });
+
+    $("adminSearchInput").addEventListener("input", (e) => {
+      state.search = e.target.value;
+      renderOrders();
+    });
+
+    $("customerSearchInput")?.addEventListener("input", (e) => {
+      state.customerSearch = e.target.value;
+      renderCustomers();
+    });
+
+    $("exportCsvBtn")?.addEventListener("click", exportOrdersCsv);
+
+    $("adminOrdersList").addEventListener("change", (e) => {
+      const sel = e.target.closest("[data-status-select]");
+      if (sel) updateOrderStatus(sel.dataset.statusSelect, sel.value);
+    });
+
+    $("adminOrdersList").addEventListener("click", (e) => {
+      const copyBtn = e.target.closest("[data-copy-ck]");
+      if (copyBtn) {
+        navigator.clipboard?.writeText(copyBtn.dataset.copyCk);
+        showToast(`Đã sao chép "${copyBtn.dataset.copyCk}"`);
+        return;
+      }
+      const confirmBtn = e.target.closest("[data-confirm-paid]");
+      if (confirmBtn) {
+        updateOrderStatus(confirmBtn.dataset.confirmPaid, "Đã thanh toán");
+        return;
+      }
+      const delBtn = e.target.closest("[data-delete-order]");
+      if (delBtn) {
+        deleteOrder(delBtn.dataset.deleteOrder);
+      }
     });
 
     // Save Store Settings
@@ -498,57 +800,6 @@
         } catch (err) {
           showToast("Lỗi xóa mã: " + err.message);
         }
-      }
-    });
-
-    $("adminGoogleLoginBtn").addEventListener("click", async () => {
-      $("adminGateError").classList.add("hidden");
-      try {
-        const provider = new window.firebase.auth.GoogleAuthProvider();
-        provider.setCustomParameters({ prompt: "select_account" });
-        await auth.signInWithPopup(provider);
-      } catch (err) {
-        $("adminGateError").textContent = "Đăng nhập thất bại: " + (err?.message || "");
-        $("adminGateError").classList.remove("hidden");
-      }
-    });
-
-    $("adminLogoutBtn").addEventListener("click", async () => {
-      await auth.signOut();
-      showToast("Đã đăng xuất.");
-    });
-
-    $("statusFilters").addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-status]");
-      if (!btn) return;
-      state.filterStatus = btn.dataset.status;
-      document.querySelectorAll("#statusFilters .chip").forEach((c) => {
-        c.classList.toggle("active", c.dataset.status === state.filterStatus);
-      });
-      renderOrders();
-    });
-
-    $("adminSearchInput").addEventListener("input", (e) => {
-      state.search = e.target.value;
-      renderOrders();
-    });
-
-    $("adminOrdersList").addEventListener("change", (e) => {
-      const sel = e.target.closest("[data-status-select]");
-      if (sel) {
-        updateOrderStatus(sel.dataset.statusSelect, sel.value);
-      }
-    });
-
-    $("adminOrdersList").addEventListener("click", (e) => {
-      const confirmBtn = e.target.closest("[data-confirm-paid]");
-      if (confirmBtn) {
-        updateOrderStatus(confirmBtn.dataset.confirmPaid, "Đã thanh toán");
-        return;
-      }
-      const delBtn = e.target.closest("[data-delete-order]");
-      if (delBtn) {
-        deleteOrder(delBtn.dataset.deleteOrder);
       }
     });
   }

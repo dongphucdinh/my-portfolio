@@ -3,507 +3,382 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DINH STORE Admin — Quản Lý Đơn Hàng</title>
+  <title>GNOD STORE Admin — Quản Trị Cửa Hàng</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=20261215g" />
-  <style>
-    .admin-main {
-      padding: 36px 20px 80px;
-    }
-    .admin-gate {
-      max-width: 440px;
-      margin: 64px auto;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 32px 28px;
-      text-align: center;
-      box-shadow: var(--shadow-sm);
-    }
-    .admin-gate h2 {
-      margin: 14px 0 8px;
-      font-size: 22px;
-    }
-    .admin-gate p {
-      margin: 0 0 22px;
-      font-size: 14px;
-      color: var(--text-muted);
-    }
-    .stats-grid {
-      display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 16px;
-      margin-bottom: 28px;
-    }
-    .stat-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 18px 20px;
-    }
-    .stat-card span {
-      display: block;
-      font-size: 12.5px;
-      color: var(--text-muted);
-      margin-bottom: 6px;
-    }
-    .stat-card strong {
-      font-size: 24px;
-      letter-spacing: -0.02em;
-    }
-    .stat-card.highlight strong {
-      color: var(--accent);
-    }
-    .admin-toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 20px;
-    }
-    .admin-filters {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-    .admin-search {
-      width: 280px;
-    }
-    .admin-orders-list {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-    .admin-order-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 18px 20px;
-      box-shadow: var(--shadow-sm);
-    }
-    .admin-order-head {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      padding-bottom: 12px;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 14px;
-    }
-    .admin-order-id {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-    .admin-order-id strong {
-      font-size: 16px;
-    }
-    .transfer-tag {
-      font-size: 12px;
-      background: var(--surface-soft);
-      padding: 3px 9px;
-      border-radius: 6px;
-      font-family: monospace;
-    }
-    .admin-order-body {
-      display: grid;
-      grid-template-columns: 1.1fr 1.2fr 0.9fr;
-      gap: 18px;
-    }
-    .admin-col h4 {
-      margin: 0 0 8px;
-      font-size: 12px;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--text-muted);
-    }
-    .admin-col p {
-      margin: 0 0 5px;
-      font-size: 13.5px;
-    }
-    .admin-item-line {
-      font-size: 13.5px;
-      padding: 4px 0;
-      border-bottom: 1px dashed var(--border);
-    }
-    .admin-item-line:last-child {
-      border-bottom: none;
-    }
-    .admin-status-controls {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .admin-status-controls select {
-      width: 100%;
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 9px 10px;
-      font-size: 13.5px;
-      font-weight: 600;
-      background: var(--bg);
-    }
-    .status-pill {
-      display: inline-block;
-      font-size: 12px;
-      font-weight: 600;
-      padding: 3px 10px;
-      border-radius: 999px;
-      background: var(--surface-soft);
-      color: var(--text);
-    }
-    .status-pill.warn {
-      background: #fef3c7;
-      color: #b45309;
-    }
-    .status-pill.ok {
-      background: #dcfce7;
-      color: #15803d;
-    }
-    .status-pill.blue {
-      background: #dbeafe;
-      color: #1d4ed8;
-    }
-    .status-pill.cancel {
-      background: #fee2e2;
-      color: #b91c1c;
-    }
-    .admin-alert {
-      background: #fef2f2;
-      border: 1px solid #fecaca;
-      color: #991b1b;
-      padding: 14px 16px;
-      border-radius: var(--radius-md);
-      font-size: 13.5px;
-      margin-bottom: 20px;
-    }
-    .admin-tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 24px;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 12px;
-    }
-    .admin-tab-btn {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--text-muted);
-      padding: 9px 18px;
-      border-radius: 999px;
-      font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: var(--transition);
-    }
-    .admin-tab-btn.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
-    .promo-grid {
-      display: grid;
-      grid-template-columns: 1fr 1.15fr;
-      gap: 24px;
-      align-items: start;
-    }
-    .admin-panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 22px;
-      box-shadow: var(--shadow-sm);
-    }
-    .admin-panel h3 {
-      margin: 0 0 4px;
-      font-size: 18px;
-    }
-    .admin-panel .panel-sub {
-      margin: 0 0 18px;
-      font-size: 13.5px;
-      color: var(--text-muted);
-    }
-    .checkbox-inline {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 13.5px;
-      font-weight: 500;
-      cursor: pointer;
-    }
-    .checkbox-inline input {
-      width: 16px;
-      height: 16px;
-    }
-    .coupons-list {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      margin-top: 20px;
-    }
-    .coupon-card {
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 14px 16px;
-      background: var(--bg);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-    .coupon-code-badge {
-      display: inline-block;
-      font-family: monospace;
-      font-size: 15px;
-      font-weight: 700;
-      background: var(--primary);
-      color: #fde68a;
-      padding: 4px 10px;
-      border-radius: 6px;
-      letter-spacing: 0.05em;
-    }
-    .coupon-meta {
-      font-size: 13px;
-      color: var(--text-muted);
-      margin-top: 6px;
-    }
-    .coupon-actions {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-    @media (max-width: 900px) {
-      .stats-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-      .admin-order-body,
-      .promo-grid {
-        grid-template-columns: 1fr;
-      }
-      .admin-search {
-        width: 100%;
-      }
-    }
-  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Montserrat:wght@800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=20261230b" />
+  <link rel="stylesheet" href="admin.css?v=20261230b" />
 </head>
-<body>
-  <header class="header">
-    <div class="container header-inner">
-      <a href="index.html" class="logo">
-        <span class="logo-mark">D</span>
-        <span class="logo-text">DINH STORE · ADMIN</span>
-      </a>
-      <div class="header-actions">
-        <button type="button" class="u219-tg" id="adminThemeToggle" aria-label="Chuyển chế độ tối" aria-pressed="false" title="Đổi giao diện Sáng / Tối">
-          <svg class="u219-sun" viewBox="0 0 16 16" aria-hidden="true">
-            <circle cx="8" cy="8" r="3" fill="currentColor"/>
-            <g stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
-              <path d="M8 1.5v1.4M8 13.1v1.4M1.5 8h1.4M13.1 8h1.4M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1"/>
-            </g>
-          </svg>
-          <svg class="u219-moon" viewBox="0 0 16 16" aria-hidden="true">
-            <path d="M13.5 9.8A5.6 5.6 0 0 1 6.2 2.5a5.6 5.6 0 1 0 7.3 7.3z" fill="currentColor"/>
-          </svg>
-        </button>
-        <a href="index.html" class="btn btn-outline btn-sm">← Về trang shop</a>
-        <div id="adminUserBox" class="hidden">
-          <button type="button" class="btn btn-outline btn-sm" id="adminLogoutBtn">Đăng xuất</button>
-        </div>
-      </div>
-    </div>
-  </header>
+<body class="admin-body">
+  <!-- Auth Gate (shown before admin signs in) -->
+  <div class="admin-gate-wrap" id="adminGate">
+    <div class="admin-gate-card">
+      <div class="admin-gate-badge">GNOD STORE · Admin Panel</div>
+      <h1>Đăng nhập quản trị</h1>
+      <p id="gateMessage">Sử dụng tài khoản Google chủ shop để theo dõi doanh thu, xác nhận đơn VietQR và quản lý mã giảm giá.</p>
 
-  <main class="container admin-main">
-    <!-- Login Gate -->
-    <section class="admin-gate" id="adminGate">
-      <div class="logo" style="justify-content:center;">
-        <span class="logo-mark">D</span>
-        <span class="logo-text">DINH STORE</span>
-      </div>
-      <h2>Trang Quản Lý Đơn Hàng</h2>
-      <p id="gateMessage">Đăng nhập bằng tài khoản Google chủ shop để xem đơn hàng và xác nhận thanh toán.</p>
-      <button type="button" class="btn-google" id="adminGoogleLoginBtn">
-        <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
-          <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
-          <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
-          <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
-          <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
-        </svg>
+      <button type="button" class="u401-b" id="adminGoogleLoginBtn">
+        <span class="u401-ic" aria-hidden="true">
+          <svg class="u401-g" viewBox="0 0 48 48">
+            <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+            <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+            <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+            <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+          </svg>
+        </span>
         <span>Đăng nhập Google (Chủ shop)</span>
       </button>
-      <div class="form-error hidden" id="adminGateError"></div>
-    </section>
 
-    <!-- Dashboard Content -->
-    <section id="adminDashboard" class="hidden">
-      <div class="admin-alert hidden" id="firestoreAlert"></div>
-
-      <div class="admin-tabs">
-        <button type="button" class="admin-tab-btn active" data-admin-tab="orders">Đơn hàng</button>
-        <button type="button" class="admin-tab-btn" data-admin-tab="promos">Ưu đãi &amp; Mã giảm giá</button>
+      <div class="form-error hidden" id="adminGateError" style="margin-top:14px;"></div>
+      <div id="gateLogoutWrap" class="hidden" style="margin-top:12px;">
+        <button type="button" class="btn btn-outline btn-sm btn-full" id="gateLogoutBtn">Đăng xuất tài khoản hiện tại</button>
       </div>
 
-      <!-- TAB 1: ORDERS -->
-      <div id="tabOrders">
-        <div class="stats-grid">
-          <div class="stat-card">
-            <span>Tổng số đơn hàng</span>
-            <strong id="statTotalOrders">0</strong>
-          </div>
-          <div class="stat-card highlight">
-            <span>Chờ xác nhận chuyển khoản</span>
-            <strong id="statPendingVerify">0</strong>
-          </div>
-          <div class="stat-card">
-            <span>Đã thanh toán / Hoàn thành</span>
-            <strong id="statPaidOrders">0</strong>
-          </div>
-          <div class="stat-card">
-            <span>Tổng doanh thu (không tính hủy)</span>
-            <strong id="statRevenue">0đ</strong>
+      <a href="index.html" class="admin-gate-back">← Quay về trang bán hàng</a>
+    </div>
+  </div>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div class="sidebar-backdrop hidden" id="sidebarBackdrop"></div>
+
+  <!-- Main Admin App Shell -->
+  <div class="admin-shell hidden" id="adminDashboard">
+    <!-- Left Sidebar -->
+    <aside class="admin-sidebar" id="adminSidebar">
+      <div class="sidebar-brand">
+        <span class="logo-mark">G</span>
+        <div class="sidebar-brand-info">
+          <strong>GNOD STORE</strong>
+          <span>Admin Console</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Điều hướng quản trị">
+        <div class="sidebar-section-label">Quản lý</div>
+
+        <button type="button" class="side-link active" data-admin-tab="overview">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="2"/><rect x="14" y="3" width="7" height="5" rx="2"/><rect x="14" y="12" width="7" height="9" rx="2"/><rect x="3" y="16" width="7" height="5" rx="2"/></svg>
+          <span>Tổng quan</span>
+        </button>
+
+        <button type="button" class="side-link" data-admin-tab="orders">
+          <svg viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+          <span>Đơn hàng</span>
+          <span class="side-badge warn" id="navPendingBadge">0</span>
+        </button>
+
+        <button type="button" class="side-link" data-admin-tab="promos">
+          <svg viewBox="0 0 24 24"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg>
+          <span>Ưu đãi &amp; Mã giảm</span>
+          <span class="side-badge" id="navCouponsBadge">0</span>
+        </button>
+
+        <button type="button" class="side-link" data-admin-tab="customers">
+          <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Khách hàng</span>
+          <span class="side-badge" id="navCustomersBadge">0</span>
+        </button>
+
+        <div class="sidebar-section-label">Liên kết nhanh</div>
+        <a class="side-link" href="index.html">
+          <svg viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+          <span>Xem cửa hàng</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="admin-profile-card">
+          <div class="admin-profile-av" id="adminProfileAv">AD</div>
+          <div class="admin-profile-meta">
+            <strong id="adminProfileName">Chủ shop</strong>
+            <span id="adminProfileEmail"></span>
           </div>
         </div>
+        <button type="button" class="btn btn-outline btn-sm btn-full" id="adminLogoutBtn">Đăng xuất</button>
+      </div>
+    </aside>
 
-        <div class="admin-toolbar">
-          <div class="admin-filters" id="statusFilters">
-            <button type="button" class="chip active" data-status="all">Tất cả</button>
-            <button type="button" class="chip" data-status="Chờ xác nhận thanh toán">Chờ xác nhận CK</button>
-            <button type="button" class="chip" data-status="Chờ thanh toán">Chờ thanh toán</button>
-            <button type="button" class="chip" data-status="Đã thanh toán">Đã thanh toán</button>
-            <button type="button" class="chip" data-status="Đang giao">Đang giao</button>
-            <button type="button" class="chip" data-status="Hoàn thành">Hoàn thành</button>
-            <button type="button" class="chip" data-status="Đã hủy">Đã hủy</button>
-          </div>
+    <!-- Right Content Area -->
+    <div class="admin-content-wrap">
+      <header class="admin-topbar">
+        <div class="topbar-left">
+          <button type="button" class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Mở menu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <h1 class="topbar-title" id="topbarTitle">Tổng quan</h1>
+        </div>
 
-          <div class="search-box admin-search">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-              <circle cx="11" cy="11" r="8"></circle>
-              <path d="m21 21-4.3-4.3"></path>
+        <div class="topbar-right">
+          <span class="live-pill"><span class="live-dot"></span>Firestore Realtime</span>
+          <button type="button" class="u219-tg" id="adminThemeToggle" aria-label="Đổi giao diện Sáng / Tối" aria-pressed="false" title="Sáng / Tối">
+            <svg class="u219-sun" viewBox="0 0 16 16" aria-hidden="true">
+              <circle cx="8" cy="8" r="3" fill="currentColor"/>
+              <g stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                <path d="M8 1.5v1.4M8 13.1v1.4M1.5 8h1.4M13.1 8h1.4M3.4 3.4l1 1M11.6 11.6l1 1M3.4 12.6l1-1M11.6 4.4l1-1"/>
+              </g>
             </svg>
-            <input type="text" id="adminSearchInput" placeholder="Tìm mã đơn, tên, SĐT..." />
-          </div>
+            <svg class="u219-moon" viewBox="0 0 16 16" aria-hidden="true">
+              <path d="M13.5 9.8A5.6 5.6 0 0 1 6.2 2.5a5.6 5.6 0 1 0 7.3 7.3z" fill="currentColor"/>
+            </svg>
+          </button>
         </div>
+      </header>
 
-        <div class="admin-orders-list" id="adminOrdersList">
-          <div class="empty-state"><p>Đang tải danh sách đơn hàng...</p></div>
-        </div>
-      </div>
+      <main class="admin-workspace">
+        <div class="admin-alert hidden" id="firestoreAlert"></div>
 
-      <!-- TAB 2: PROMOS & COUPONS -->
-      <div id="tabPromos" class="hidden">
-        <div class="promo-grid">
-          <!-- Storewide Promo Settings -->
-          <div class="admin-panel">
-            <h3>Ưu đãi toàn shop &amp; Phí ship</h3>
-            <p class="panel-sub">Thay đổi sẽ tự động áp dụng ngay trên trang chủ cho mọi khách hàng.</p>
-
-            <form id="storeSettingsForm" class="auth-form">
-              <div class="form-group">
-                <label for="setAnnouncement">Thanh thông báo trên cùng (Banner)</label>
-                <input
-                  type="text"
-                  id="setAnnouncement"
-                  placeholder="VD: Miễn phí vận chuyển cho đơn từ 500.000đ · Nhập mã GIAM10 giảm 10%"
-                />
+        <!-- TAB 1: OVERVIEW -->
+        <section id="tabOverview">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Tổng doanh thu</span>
+                <span class="kpi-icon indigo"><svg viewBox="0 0 24 24"><line x1="12" y1="2" x2="12" y2="22"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span>
               </div>
+              <strong class="kpi-value" id="statRevenue">0đ</strong>
+              <div class="kpi-sub">Không tính đơn đã hủy</div>
+            </div>
 
-              <label class="checkbox-inline">
-                <input type="checkbox" id="setShowAnnouncement" checked />
-                <span>Hiển thị thanh thông báo trên trang chủ</span>
-              </label>
-
-              <div class="form-row">
-                <div class="form-group">
-                  <label for="setFreeShipMin">Miễn phí ship từ (VNĐ)</label>
-                  <input type="number" id="setFreeShipMin" min="0" step="1000" value="500000" required />
-                </div>
-                <div class="form-group">
-                  <label for="setShippingFee">Phí ship mặc định (VNĐ)</label>
-                  <input type="number" id="setShippingFee" min="0" step="1000" value="30000" required />
-                </div>
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Tổng số đơn hàng</span>
+                <span class="kpi-icon blue"><svg viewBox="0 0 24 24"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/></svg></span>
               </div>
+              <strong class="kpi-value" id="statTotalOrders">0</strong>
+              <div class="kpi-sub" id="statAvgOrder">TB: 0đ / đơn</div>
+            </div>
 
-              <div class="form-row">
-                <div class="form-group">
-                  <label for="setStoreDiscount">Giảm giá toàn shop (%)</label>
-                  <input type="number" id="setStoreDiscount" min="0" max="90" value="0" required />
-                </div>
-                <div class="form-group">
-                  <label for="setPromoLabel">Tên chương trình ưu đãi</label>
-                  <input type="text" id="setPromoLabel" placeholder="VD: Flash Sale 12.12" />
-                </div>
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Chờ xác nhận CK</span>
+                <span class="kpi-icon amber"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>
               </div>
+              <strong class="kpi-value" id="statPendingVerify">0</strong>
+              <div class="kpi-sub">Cần đối chiếu MB Bank</div>
+            </div>
 
-              <button type="submit" class="btn btn-primary btn-full">Lưu cài đặt ưu đãi</button>
-            </form>
-          </div>
-
-          <!-- Coupons Manager -->
-          <div class="admin-panel">
-            <h3>Tạo &amp; Quản lý mã giảm giá</h3>
-            <p class="panel-sub">Tạo mã theo phần trăm (%) hoặc số tiền cố định (VNĐ) kèm điều kiện đơn tối thiểu.</p>
-
-            <form id="couponForm" class="auth-form">
-              <div class="form-row">
-                <div class="form-group">
-                  <label for="couponCode">Mã giảm giá</label>
-                  <input type="text" id="couponCode" required placeholder="VD: GIAM20, SALE50K" style="text-transform:uppercase;" />
-                </div>
-                <div class="form-group">
-                  <label for="couponType">Loại giảm giá</label>
-                  <select id="couponType">
-                    <option value="percent">Theo phần trăm (%)</option>
-                    <option value="fixed">Số tiền cố định (VNĐ)</option>
-                  </select>
-                </div>
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Đã thanh toán / Xong</span>
+                <span class="kpi-icon mint"><svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></span>
               </div>
-
-              <div class="form-row">
-                <div class="form-group">
-                  <label for="couponValue">Giá trị giảm (% hoặc VNĐ)</label>
-                  <input type="number" id="couponValue" min="1" required placeholder="VD: 15 hoặc 50000" />
-                </div>
-                <div class="form-group">
-                  <label for="couponMinOrder">Đơn tối thiểu (VNĐ)</label>
-                  <input type="number" id="couponMinOrder" min="0" step="1000" value="0" />
-                </div>
-              </div>
-
-              <div class="form-row">
-                <div class="form-group">
-                  <label for="couponMaxDiscount">Giảm tối đa (VNĐ, 0 = không giới hạn)</label>
-                  <input type="number" id="couponMaxDiscount" min="0" step="1000" value="0" />
-                </div>
-                <div class="form-group">
-                  <label for="couponExpires">Hạn sử dụng (tùy chọn)</label>
-                  <input type="date" id="couponExpires" />
-                </div>
-              </div>
-
-              <button type="submit" class="btn btn-primary btn-full">+ Tạo / Cập nhật mã giảm giá</button>
-            </form>
-
-            <div class="coupons-list" id="adminCouponsList">
-              <div class="empty-state"><p>Đang tải danh sách mã giảm giá...</p></div>
+              <strong class="kpi-value" id="statPaidOrders">0</strong>
+              <div class="kpi-sub" id="statPaidRate">Tỷ lệ: 0%</div>
             </div>
           </div>
-        </div>
-      </div>
-    </section>
-  </main>
+
+          <div class="analytics-grid">
+            <div class="panel-card">
+              <div class="panel-head">
+                <h3>Doanh thu 7 ngày gần nhất</h3>
+                <span>Tự động cập nhật từ đơn hàng</span>
+              </div>
+              <div class="chart-bars" id="revenueChart"></div>
+            </div>
+
+            <div class="panel-card">
+              <div class="panel-head">
+                <h3>Phân bổ trạng thái đơn</h3>
+                <span id="breakdownTotalLabel">0 đơn</span>
+              </div>
+              <div class="breakdown-list" id="statusBreakdown"></div>
+            </div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-head">
+              <h3>Đơn hàng gần đây</h3>
+              <button type="button" class="btn btn-outline btn-sm" id="jumpOrdersBtn">Xem tất cả đơn →</button>
+            </div>
+            <div class="data-table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Mã đơn</th>
+                    <th>Khách hàng</th>
+                    <th>Thanh toán</th>
+                    <th>Tổng tiền</th>
+                    <th>Trạng thái</th>
+                    <th>Thời gian</th>
+                  </tr>
+                </thead>
+                <tbody id="recentOrdersBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: ORDERS -->
+        <section id="tabOrders" class="hidden">
+          <div class="admin-toolbar">
+            <div class="admin-filters" id="statusFilters">
+              <button type="button" class="chip active" data-status="all">Tất cả</button>
+              <button type="button" class="chip" data-status="Chờ xác nhận thanh toán">Chờ xác nhận CK</button>
+              <button type="button" class="chip" data-status="Chờ thanh toán">Chờ thanh toán</button>
+              <button type="button" class="chip" data-status="Đã thanh toán">Đã thanh toán</button>
+              <button type="button" class="chip" data-status="Đang giao">Đang giao</button>
+              <button type="button" class="chip" data-status="Hoàn thành">Hoàn thành</button>
+              <button type="button" class="chip" data-status="Đã hủy">Đã hủy</button>
+            </div>
+
+            <div class="toolbar-right">
+              <div class="search-box admin-search">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <path d="m21 21-4.3-4.3"></path>
+                </svg>
+                <input type="text" id="adminSearchInput" placeholder="Tìm mã đơn, tên, SĐT..." />
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" id="exportCsvBtn">↓ Xuất CSV</button>
+            </div>
+          </div>
+
+          <div class="admin-orders-list" id="adminOrdersList">
+            <div class="empty-state"><p>Đang tải danh sách đơn hàng...</p></div>
+          </div>
+        </section>
+
+        <!-- TAB 3: PROMOS & COUPONS -->
+        <section id="tabPromos" class="hidden">
+          <div class="promo-grid">
+            <div class="panel-card">
+              <div class="panel-head">
+                <h3>Ưu đãi toàn shop &amp; Phí ship</h3>
+              </div>
+              <p class="panel-sub">Thay đổi sẽ tự động áp dụng ngay trên trang chủ cho mọi khách hàng.</p>
+
+              <form id="storeSettingsForm" class="auth-form">
+                <div class="form-group">
+                  <label for="setAnnouncement">Thanh thông báo trên cùng (Banner)</label>
+                  <input type="text" id="setAnnouncement" placeholder="VD: Miễn phí vận chuyển cho đơn từ 500.000đ · Nhập mã GIAM10 giảm 10%" />
+                </div>
+
+                <label class="checkbox-inline">
+                  <input type="checkbox" id="setShowAnnouncement" checked />
+                  <span>Hiển thị thanh thông báo trên trang chủ</span>
+                </label>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="setFreeShipMin">Miễn phí ship từ (VNĐ)</label>
+                    <input type="number" id="setFreeShipMin" min="0" step="1000" value="500000" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="setShippingFee">Phí ship mặc định (VNĐ)</label>
+                    <input type="number" id="setShippingFee" min="0" step="1000" value="30000" required />
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="setStoreDiscount">Giảm giá toàn shop (%)</label>
+                    <input type="number" id="setStoreDiscount" min="0" max="90" value="0" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="setPromoLabel">Tên chương trình ưu đãi</label>
+                    <input type="text" id="setPromoLabel" placeholder="VD: Flash Sale 12.12" />
+                  </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-full">Lưu cài đặt ưu đãi</button>
+              </form>
+            </div>
+
+            <div class="panel-card">
+              <div class="panel-head">
+                <h3>Tạo &amp; Quản lý mã giảm giá</h3>
+              </div>
+              <p class="panel-sub">Tạo mã theo phần trăm (%) hoặc số tiền cố định (VNĐ) kèm điều kiện đơn tối thiểu.</p>
+
+              <form id="couponForm" class="auth-form">
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="couponCode">Mã giảm giá</label>
+                    <input type="text" id="couponCode" required placeholder="VD: GIAM20, SALE50K" style="text-transform:uppercase;" />
+                  </div>
+                  <div class="form-group">
+                    <label for="couponType">Loại giảm giá</label>
+                    <select id="couponType">
+                      <option value="percent">Theo phần trăm (%)</option>
+                      <option value="fixed">Số tiền cố định (VNĐ)</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="couponValue">Giá trị giảm (% hoặc VNĐ)</label>
+                    <input type="number" id="couponValue" min="1" required placeholder="VD: 15 hoặc 50000" />
+                  </div>
+                  <div class="form-group">
+                    <label for="couponMinOrder">Đơn tối thiểu (VNĐ)</label>
+                    <input type="number" id="couponMinOrder" min="0" step="1000" value="0" />
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="couponMaxDiscount">Giảm tối đa (VNĐ, 0 = không giới hạn)</label>
+                    <input type="number" id="couponMaxDiscount" min="0" step="1000" value="0" />
+                  </div>
+                  <div class="form-group">
+                    <label for="couponExpires">Hạn sử dụng (tùy chọn)</label>
+                    <input type="date" id="couponExpires" />
+                  </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-full">+ Tạo / Cập nhật mã giảm giá</button>
+              </form>
+
+              <div class="coupons-list" id="adminCouponsList">
+                <div class="empty-state"><p>Đang tải danh sách mã giảm giá...</p></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 4: CUSTOMERS -->
+        <section id="tabCustomers" class="hidden">
+          <div class="panel-card">
+            <div class="panel-head">
+              <h3>Danh sách khách hàng đã đặt hàng</h3>
+              <div class="search-box admin-search">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <circle cx="11" cy="11" r="8"></circle>
+                  <path d="m21 21-4.3-4.3"></path>
+                </svg>
+                <input type="text" id="customerSearchInput" placeholder="Tìm tên, email, SĐT..." />
+              </div>
+            </div>
+            <div class="data-table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Khách hàng</th>
+                    <th>Email</th>
+                    <th>Số điện thoại</th>
+                    <th>Số đơn</th>
+                    <th>Tổng chi tiêu</th>
+                    <th>Đơn gần nhất</th>
+                  </tr>
+                </thead>
+                <tbody id="customersTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
 
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-  <script src="config.js?v=20261215g"></script>
-  <script src="admin.js?v=20261215g"></script>
+  <script src="config.js?v=20261230b"></script>
+  <script src="admin.js?v=20261230b"></script>
 </body>
 </html>
