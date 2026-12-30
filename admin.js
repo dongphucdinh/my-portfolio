@@ -42,6 +42,7 @@
   let unsubscribeCoupons = null;
   let unsubscribeProducts = null;
   let unsubscribeMessages = null;
+  let unsubscribeUsers = null;
 
   const state = {
     activeTab: "overview",
@@ -49,6 +50,7 @@
     products: [],
     coupons: [],
     messages: [],
+    users: [],
     filterStatus: "all",
     search: "",
     customerSearch: "",
@@ -345,9 +347,27 @@
       .join("");
   }
 
-  // ====== CUSTOMERS ANALYTICS ======
+  // ====== CUSTOMERS ANALYTICS (USERS + ORDERS MERGED) ======
   function renderCustomers() {
     const map = new Map();
+
+    // 1. Add all registered Firebase users (Google + Email/Password)
+    state.users.forEach((u) => {
+      const key = (u.email || u.uid || "").toLowerCase();
+      if (!key) return;
+      map.set(key, {
+        name: u.name || "Thành viên",
+        email: u.email || "—",
+        phone: "—",
+        provider: u.provider === "google" ? "Google" : "Email",
+        ordersCount: 0,
+        totalSpent: 0,
+        lastActiveAt: u.lastLoginAt || "—",
+        lastActiveMs: u.lastLoginMs || 0,
+      });
+    });
+
+    // 2. Merge order history for each customer
     state.orders.forEach((o) => {
       const key = (o.userEmail || o.phone || o.recipient || "unknown").toLowerCase();
       if (!map.has(key)) {
@@ -355,24 +375,28 @@
           name: o.recipient || "Khách hàng",
           email: o.userEmail || "—",
           phone: o.phone || "—",
+          provider: "Khách",
           ordersCount: 0,
           totalSpent: 0,
-          lastOrderAt: o.createdAt || "—",
-          lastOrderMs: o.createdAtMs || 0,
+          lastActiveAt: o.createdAt || "—",
+          lastActiveMs: o.createdAtMs || 0,
         });
       }
       const c = map.get(key);
       c.ordersCount += 1;
       if (o.status !== "Đã hủy") c.totalSpent += Number(o.total || 0);
-      if ((o.createdAtMs || 0) > c.lastOrderMs) {
-        c.lastOrderMs = o.createdAtMs || 0;
-        c.lastOrderAt = o.createdAt || c.lastOrderAt;
+      if (o.phone && c.phone === "—") c.phone = o.phone;
+      if ((o.createdAtMs || 0) > c.lastActiveMs) {
+        c.lastActiveMs = o.createdAtMs || 0;
+        c.lastActiveAt = o.createdAt || c.lastActiveAt;
         if (o.recipient) c.name = o.recipient;
         if (o.phone) c.phone = o.phone;
       }
     });
 
-    const customers = Array.from(map.values()).sort((a, b) => b.totalSpent - a.totalSpent);
+    const customers = Array.from(map.values()).sort(
+      (a, b) => b.totalSpent - a.totalSpent || b.lastActiveMs - a.lastActiveMs
+    );
     $("navCustomersBadge").textContent = customers.length;
 
     const q = state.customerSearch.trim().toLowerCase();
@@ -387,7 +411,7 @@
     const tbody = $("customersTableBody");
     if (!tbody) return;
     if (filtered.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:28px;">Chưa có dữ liệu khách hàng.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--text-muted);padding:28px;">Chưa có tài khoản khách hàng nào.</td></tr>`;
       return;
     }
 
@@ -395,16 +419,34 @@
       .map(
         (c) => `
       <tr>
-        <td><strong>${escapeHTML(c.name)}</strong></td>
+        <td>
+          <strong>${escapeHTML(c.name)}</strong>
+          <span class="status-pill ${c.provider === "Google" ? "blue" : ""}" style="margin-left:6px;font-size:10.5px;padding:2px 8px;">${escapeHTML(
+            c.provider
+          )}</span>
+        </td>
         <td>${escapeHTML(c.email)}</td>
         <td>${escapeHTML(c.phone)}</td>
         <td><span class="status-pill">${c.ordersCount} đơn</span></td>
         <td><strong style="color:var(--accent);font-variant-numeric:tabular-nums;">${formatVND(c.totalSpent)}</strong></td>
-        <td style="color:var(--text-subtle);font-size:12.5px;">${escapeHTML(c.lastOrderAt)}</td>
+        <td style="color:var(--text-subtle);font-size:12.5px;">${escapeHTML(c.lastActiveAt)}</td>
       </tr>
     `
       )
       .join("");
+  }
+
+  function startListeningUsers() {
+    if (unsubscribeUsers) unsubscribeUsers();
+    unsubscribeUsers = db.collection("users").onSnapshot(
+      (snap) => {
+        state.users = snap.docs.map((d) => ({ uid: d.id, ...d.data() }));
+        renderCustomers();
+      },
+      (err) => {
+        console.warn("Users listen error:", err);
+      }
+    );
   }
 
   // ====== CSV EXPORT ======
@@ -757,6 +799,7 @@
         if (unsubscribeCoupons) unsubscribeCoupons();
         if (unsubscribeProducts) unsubscribeProducts();
         if (unsubscribeMessages) unsubscribeMessages();
+        if (unsubscribeUsers) unsubscribeUsers();
         $("adminGate").classList.remove("hidden");
         $("adminDashboard").classList.add("hidden");
         $("gateLogoutWrap").classList.add("hidden");
@@ -786,6 +829,7 @@
       startListeningOrders();
       startListeningProducts();
       startListeningMessages();
+      startListeningUsers();
       loadStoreSettings();
       startListeningCoupons();
     });

@@ -310,6 +310,31 @@
     );
   }
 
+  async function syncUserProfileToCloud(fbUser, providerLabel, fallbackName = "") {
+    if (!firebaseDb || !fbUser) return;
+    try {
+      const name = fbUser.displayName || fallbackName || fbUser.email?.split("@")[0] || "Thành viên";
+      const nowStr = new Date().toLocaleString("vi-VN");
+      await firebaseDb
+        .collection("users")
+        .doc(fbUser.uid)
+        .set(
+          {
+            uid: fbUser.uid,
+            name,
+            email: (fbUser.email || "").toLowerCase(),
+            photoURL: fbUser.photoURL || "",
+            provider: providerLabel || "email",
+            lastLoginAt: nowStr,
+            lastLoginMs: Date.now(),
+          },
+          { merge: true }
+        );
+    } catch (err) {
+      console.warn("Sync user profile warning:", err);
+    }
+  }
+
   function initFirebaseAuth() {
     if (!isFirebaseConfigured() || typeof window.firebase === "undefined") {
       return;
@@ -324,15 +349,18 @@
       }
       firebaseAuth.onAuthStateChanged((fbUser) => {
         if (fbUser) {
+          const isGoogle = (fbUser.providerData || []).some((p) => p.providerId === "google.com");
+          const prov = isGoogle ? "google" : "email";
           saveSession({
             id: fbUser.uid,
-            name: fbUser.displayName || fbUser.email?.split("@")[0] || "Thành viên Google",
+            name: fbUser.displayName || fbUser.email?.split("@")[0] || "Thành viên",
             email: fbUser.email || "",
             photoURL: fbUser.photoURL || "",
-            provider: "google",
+            provider: prov,
           });
+          syncUserProfileToCloud(fbUser, prov);
           renderAuthArea();
-        } else if (state.user && state.user.provider === "google") {
+        } else if (state.user && (state.user.provider === "google" || state.user.provider === "email")) {
           saveSession(null);
           renderAuthArea();
         }
@@ -634,7 +662,7 @@
 
     $("logoutBtn").addEventListener("click", async () => {
       closeMenu();
-      if (state.user?.provider === "google" && firebaseAuth) {
+      if (firebaseAuth) {
         try {
           await firebaseAuth.signOut();
         } catch (err) {
@@ -1989,7 +2017,7 @@
       });
     }
 
-    loginForm.addEventListener("submit", (e) => {
+    loginForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       if (loginGoBtn.classList.contains("is-busy") || loginGoBtn.classList.contains("is-ok")) return;
 
@@ -2000,41 +2028,56 @@
       const email = loginEmailIn.value.trim().toLowerCase();
       const password = loginPassIn.value;
 
+      const failLogin = (isPassErr, message) => {
+        const targetField = isPassErr ? loginPassField : loginEmailField;
+        const targetIn = isPassErr ? loginPassIn : loginEmailIn;
+        targetField.classList.remove("is-shake");
+        void targetField.offsetWidth;
+        targetField.classList.add("is-err", "is-shake");
+        targetIn.setAttribute("aria-invalid", "true");
+        loginMsgEl.textContent = message;
+        loginMsgEl.classList.add("is-on");
+        setHuddleMood("error");
+        targetIn.focus({ preventScroll: true });
+      };
+
+      if (!/\S+@\S+\.\S+/.test(email)) {
+        failLogin(false, "Vui lòng nhập đúng định dạng email.");
+        return;
+      }
+      if (!password) {
+        failLogin(true, "Vui lòng nhập mật khẩu.");
+        return;
+      }
+      if (!firebaseAuth) {
+        failLogin(false, "Chưa kết nối được Firebase Auth. Vui lòng tải lại trang.");
+        return;
+      }
+
       loginGoBtn.classList.add("is-busy");
       loginGoBtn.setAttribute("aria-busy", "true");
 
-      setTimeout(() => {
+      try {
+        const cred = await firebaseAuth.signInWithEmailAndPassword(email, password);
+        const fbUser = cred.user;
+        await syncUserProfileToCloud(fbUser, "email");
+
+        const displayName = fbUser.displayName || email.split("@")[0];
+        saveSession({
+          id: fbUser.uid,
+          name: displayName,
+          email: fbUser.email || email,
+          photoURL: fbUser.photoURL || "",
+          provider: "email",
+        });
+        renderAuthArea();
+
         loginGoBtn.classList.remove("is-busy");
         loginGoBtn.removeAttribute("aria-busy");
-
-        const validEmail = /\S+@\S+\.\S+/.test(email);
-        const users = getUsers();
-        const found = validEmail
-          ? users.find((u) => u.email === email && u.password === btoa(password))
-          : null;
-
-        if (!found) {
-          const targetField = validEmail ? loginPassField : loginEmailField;
-          const targetIn = validEmail ? loginPassIn : loginEmailIn;
-          targetField.classList.remove("is-shake");
-          void targetField.offsetWidth;
-          targetField.classList.add("is-err", "is-shake");
-          targetIn.setAttribute("aria-invalid", "true");
-          loginMsgEl.textContent = validEmail
-            ? "Email hoặc mật khẩu không đúng. Vui lòng kiểm tra lại."
-            : "Vui lòng nhập đúng định dạng email.";
-          loginMsgEl.classList.add("is-on");
-          setHuddleMood("error");
-          targetIn.focus({ preventScroll: true });
-          return;
-        }
-
         loginMsgEl.classList.remove("is-on");
         loginGoBtn.classList.add("is-ok");
         setHuddleMood("happy");
-        saveSession({ id: found.id, name: found.name, email: found.email });
-        renderAuthArea();
-        showToast(`Xin chào, ${found.name}!`);
+        showToast(`Xin chào, ${displayName}!`);
 
         setTimeout(() => {
           loginGoBtn.classList.remove("is-ok");
@@ -2050,7 +2093,17 @@
             closeAllOverlays();
           }
         }, 850);
-      }, 450);
+      } catch (err) {
+        loginGoBtn.classList.remove("is-busy");
+        loginGoBtn.removeAttribute("aria-busy");
+        let msg = "Email hoặc mật khẩu không đúng. Vui lòng kiểm tra lại.";
+        if (err?.code === "auth/operation-not-allowed") {
+          msg = "Chưa bật đăng nhập Email/Password trong Firebase Authentication.";
+        } else if (err?.code === "auth/too-many-requests") {
+          msg = "Thử sai quá nhiều lần. Vui lòng đợi một lát rồi thử lại.";
+        }
+        failLogin(true, msg);
+      }
     });
 
     // ====== LUCIAN #428: CONTACT FORM (ENVELOPE FOLD & FLY) ======
@@ -2160,46 +2213,72 @@
       });
     }
 
-    // Register Submit
-    $("registerForm").addEventListener("submit", (e) => {
+    // Register Submit (Firebase Auth Email/Password + Firestore users profile)
+    $("registerForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const name = $("regName").value.trim();
       const email = $("regEmail").value.trim().toLowerCase();
       const password = $("regPassword").value;
       const errEl = $("registerError");
+      errEl.classList.add("hidden");
 
       if (name.length < 2) {
         errEl.textContent = "Vui lòng nhập họ tên hợp lệ.";
         errEl.classList.remove("hidden");
         return;
       }
-
-      const users = getUsers();
-      if (users.some((u) => u.email === email)) {
-        errEl.textContent = "Email này đã được đăng ký. Vui lòng đăng nhập.";
+      if (password.length < 6) {
+        errEl.textContent = "Mật khẩu cần ít nhất 6 ký tự.";
+        errEl.classList.remove("hidden");
+        return;
+      }
+      if (!firebaseAuth) {
+        errEl.textContent = "Chưa kết nối được Firebase Auth. Vui lòng tải lại trang.";
         errEl.classList.remove("hidden");
         return;
       }
 
-      const newUser = {
-        id: "u-" + Date.now(),
-        name,
-        email,
-        password: btoa(password),
-      };
-      users.push(newUser);
-      saveUsers(users);
-      saveSession({ id: newUser.id, name: newUser.name, email: newUser.email });
-      renderAuthArea();
-      $("registerForm").reset();
-      errEl.classList.add("hidden");
-      showToast(`Đăng ký thành công! Chào mừng ${name}.`);
+      const submitBtn = $("registerForm").querySelector('button[type="submit"]');
+      if (submitBtn) submitBtn.disabled = true;
 
-      if (state.pendingCheckoutAfterLogin) {
-        state.pendingCheckoutAfterLogin = false;
-        openCheckoutModal();
-      } else {
-        closeAllOverlays();
+      try {
+        const cred = await firebaseAuth.createUserWithEmailAndPassword(email, password);
+        const fbUser = cred.user;
+        await fbUser.updateProfile({ displayName: name });
+        await syncUserProfileToCloud(fbUser, "email", name);
+
+        saveSession({
+          id: fbUser.uid,
+          name,
+          email: fbUser.email || email,
+          photoURL: "",
+          provider: "email",
+        });
+        renderAuthArea();
+        $("registerForm").reset();
+        setHuddleMood("happy");
+        showToast(`Đăng ký thành công! Chào mừng ${name}.`);
+
+        if (state.pendingCheckoutAfterLogin) {
+          state.pendingCheckoutAfterLogin = false;
+          openCheckoutModal();
+        } else {
+          closeAllOverlays();
+        }
+      } catch (err) {
+        let msg = "Đăng ký thất bại: " + (err?.message || "Lỗi không xác định");
+        if (err?.code === "auth/email-already-in-use") {
+          msg = "Email này đã được đăng ký. Vui lòng chuyển sang tab Đăng nhập.";
+        } else if (err?.code === "auth/invalid-email") {
+          msg = "Định dạng email không hợp lệ.";
+        } else if (err?.code === "auth/operation-not-allowed") {
+          msg = "Chưa bật phương thức Email/Password trong Firebase Authentication.";
+        }
+        errEl.textContent = msg;
+        errEl.classList.remove("hidden");
+        setHuddleMood("error");
+      } finally {
+        if (submitBtn) submitBtn.disabled = false;
       }
     });
 
