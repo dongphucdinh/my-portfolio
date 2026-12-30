@@ -19,7 +19,7 @@
     "ao-khoac": "Áo khoác",
   };
 
-  const PRODUCTS = [
+  let PRODUCTS = [
     {
       id: "at-01",
       name: "Áo Thun Basic Cotton 250GSM",
@@ -257,6 +257,22 @@
       }
     } catch (err) {
       console.warn("Load store settings warning:", err);
+    }
+
+    try {
+      const prodSnap = await firebaseDb.collection("products").get();
+      if (!prodSnap.empty) {
+        const cloudProducts = prodSnap.docs
+          .map((doc) => ({ id: doc.id, ...doc.data() }))
+          .sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
+        if (cloudProducts.length > 0) {
+          PRODUCTS = cloudProducts;
+          renderShopcoShowcases();
+          renderProducts();
+        }
+      }
+    } catch (err) {
+      console.warn("Load products warning:", err);
     }
 
     try {
@@ -2094,6 +2110,19 @@
         er.textContent = "";
         busy = true;
         go.setAttribute("aria-busy", "true");
+
+        if (firebaseDb) {
+          firebaseDb
+            .collection("messages")
+            .add({
+              name: nm.value.trim(),
+              email: em.value.trim(),
+              message: tx.value.trim(),
+              createdAt: new Date().toLocaleString("vi-VN"),
+              createdAtMs: Date.now(),
+            })
+            .catch((err) => console.warn("Save contact message warning:", err));
+        }
 
         later(() => {
           cd.style.width = cd.offsetWidth + "px";

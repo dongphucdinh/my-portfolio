@@ -69,6 +69,12 @@
           <span class="side-badge warn" id="navPendingBadge">0</span>
         </button>
 
+        <button type="button" class="side-link" data-admin-tab="products">
+          <svg viewBox="0 0 24 24"><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>
+          <span>Sản phẩm</span>
+          <span class="side-badge" id="navProductsBadge">0</span>
+        </button>
+
         <button type="button" class="side-link" data-admin-tab="promos">
           <svg viewBox="0 0 24 24"><path d="M2 9a3 3 0 0 1 0 6v2a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-2a3 3 0 0 1 0-6V7a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2Z"/><path d="M13 5v2"/><path d="M13 17v2"/><path d="M13 11v2"/></svg>
           <span>Ưu đãi &amp; Mã giảm</span>
@@ -79,6 +85,12 @@
           <svg viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
           <span>Khách hàng</span>
           <span class="side-badge" id="navCustomersBadge">0</span>
+        </button>
+
+        <button type="button" class="side-link" data-admin-tab="messages">
+          <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span>Tin nhắn</span>
+          <span class="side-badge" id="navMessagesBadge">0</span>
         </button>
 
         <div class="sidebar-section-label">Liên kết nhanh</div>
@@ -240,6 +252,90 @@
           </div>
         </section>
 
+        <!-- TAB 2.5: PRODUCTS (DATABASE MANAGER) -->
+        <section id="tabProducts" class="hidden">
+          <div class="promo-grid">
+            <div class="panel-card">
+              <div class="panel-head">
+                <h3 id="productFormTitle">Thêm sản phẩm mới</h3>
+                <button type="button" class="btn btn-outline btn-sm hidden" id="cancelEditProdBtn">Hủy sửa</button>
+              </div>
+              <p class="panel-sub">Lưu trực tiếp lên Firebase Database — trang chủ tự cập nhật ngay không cần sửa code.</p>
+
+              <form id="productForm" class="auth-form">
+                <input type="hidden" id="prodEditId" />
+                <div class="form-group">
+                  <label for="prodName">Tên sản phẩm</label>
+                  <input type="text" id="prodName" required placeholder="VD: Áo Thun Boxy 280GSM" />
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="prodCategory">Danh mục</label>
+                    <select id="prodCategory">
+                      <option value="ao-thun">Áo thun</option>
+                      <option value="so-mi">Áo sơ mi</option>
+                      <option value="quan">Quần</option>
+                      <option value="ao-khoac">Áo khoác</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label for="prodBadge">Nhãn (tùy chọn)</label>
+                    <input type="text" id="prodBadge" placeholder="VD: Mới, Hot, -20%" />
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="prodPrice">Giá bán (VNĐ)</label>
+                    <input type="number" id="prodPrice" min="0" step="1000" required placeholder="249000" />
+                  </div>
+                  <div class="form-group">
+                    <label for="prodOldPrice">Giá gốc gạch ngang (tùy chọn)</label>
+                    <input type="number" id="prodOldPrice" min="0" step="1000" placeholder="299000" />
+                  </div>
+                </div>
+
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="prodColors">Màu sắc (cách nhau dấu phẩy)</label>
+                    <input type="text" id="prodColors" required value="Đen, Trắng, Be" />
+                  </div>
+                  <div class="form-group">
+                    <label for="prodSizes">Kích thước (cách nhau dấu phẩy)</label>
+                    <input type="text" id="prodSizes" required value="S, M, L, XL" />
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="prodImage">Ảnh sản phẩm (Dán link ảnh hoặc chọn file từ máy)</label>
+                  <input type="text" id="prodImage" required placeholder="https://... hoặc chọn file bên dưới" />
+                  <div style="display:flex;align-items:center;gap:10px;margin-top:8px;">
+                    <input type="file" id="prodImageFile" accept="image/*" style="font-size:12.5px;" />
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="prodDesc">Mô tả sản phẩm</label>
+                  <input type="text" id="prodDesc" placeholder="Chất liệu cotton 2 chiều, đứng phom..." />
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-full" id="saveProdBtn">+ Lưu sản phẩm lên Database</button>
+              </form>
+            </div>
+
+            <div class="panel-card">
+              <div class="panel-head">
+                <h3>Danh sách sản phẩm trên Database</h3>
+                <button type="button" class="btn btn-outline btn-sm" id="seedDefaultProductsBtn">+ Nạp 12 SP mẫu</button>
+              </div>
+              <div class="coupons-list" id="adminProductsList" style="margin-top:0;">
+                <div class="empty-state"><p>Đang tải danh sách sản phẩm...</p></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
         <!-- TAB 3: PROMOS & COUPONS -->
         <section id="tabPromos" class="hidden">
           <div class="promo-grid">
@@ -369,6 +465,18 @@
             </div>
           </div>
         </section>
+        <!-- TAB 5: CONTACT MESSAGES -->
+        <section id="tabMessages" class="hidden">
+          <div class="panel-card">
+            <div class="panel-head">
+              <h3>Tin nhắn liên hệ từ khách hàng</h3>
+              <span>Gửi từ Form phong bì trên trang chủ</span>
+            </div>
+            <div class="admin-orders-list" id="adminMessagesList">
+              <div class="empty-state"><p>Chưa có tin nhắn nào.</p></div>
+            </div>
+          </div>
+        </section>
       </main>
     </div>
   </div>
@@ -378,7 +486,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-  <script src="config.js?v=20261230b"></script>
-  <script src="admin.js?v=20261230b"></script>
+  <script src="config.js?v=20261230c"></script>
+  <script src="admin.js?v=20261230c"></script>
 </body>
 </html>
