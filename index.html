@@ -8,8 +8,8 @@
   <meta name="description" content="Cửa hàng thời trang tối giản GNOD STORE — Áo thun, áo sơ mi, quần và áo khoác chất lượng cao." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=20261215g" />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=Montserrat:wght@800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css?v=20261230" />
 </head>
 <body>
   <!-- Top Announcement Bar -->
@@ -26,12 +26,10 @@
       </a>
 
       <nav class="nav" aria-label="Danh mục chính">
-        <button class="nav-link active" data-category="all">Tất cả</button>
-
         <!-- Lucian #413 Product Dropdown -->
         <div class="u413" id="productDropdown">
           <button class="u413-tr" id="productDropdownTrigger" type="button" aria-expanded="false">
-            Danh mục
+            Cửa hàng
             <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.8 6 7.8l3-3"/></svg>
           </button>
           <div class="u413-pn" id="productDropdownPanel" role="region" aria-label="Danh mục sản phẩm">
@@ -73,7 +71,9 @@
           </div>
         </div>
 
-        <a class="nav-link" href="#contact">Liên hệ</a>
+        <a class="nav-link" href="#new-arrivals">Hàng mới</a>
+        <a class="nav-link" href="#top-selling">Bán chạy</a>
+        <a class="nav-link" href="#dress-style">Phong cách</a>
       </nav>
 
       <div class="header-actions">
@@ -122,47 +122,51 @@
     </div>
   </header>
 
-  <!-- Hero Section (Lucian #216 Staggered Entrance) -->
-  <section class="hero u216-hero" id="heroSection">
+  <!-- Shop.co Style Hero Section -->
+  <section class="hero shopco-hero u216-hero" id="heroSection">
     <div class="container hero-inner">
       <div class="hero-content">
-        <span class="hero-eyebrow" data-s style="--d:100">Bộ Sưu Tập 2026</span>
-        <h1 class="hero-title" id="heroStaggerTitle" aria-label="Thời trang tối giản, mặc đẹp mỗi ngày.">
-          Thời trang tối giản,<br /><em>mặc đẹp mỗi ngày.</em>
+        <h1 class="hero-title shopco-display" id="heroStaggerTitle" aria-label="TÌM TRANG PHỤC HỢP PHONG CÁCH BẠN">
+          TÌM TRANG PHỤC<br />HỢP PHONG CÁCH<br />CỦA BẠN
         </h1>
-        <p class="hero-desc" data-s style="--d:620">
-          Chất liệu cotton thoáng mát, phom dáng hiện đại và dễ phối đồ cho mọi hoàn cảnh — từ đi làm, đi học đến dạo phố cuối tuần.
+        <p class="hero-desc" data-s style="--d:520">
+          Khám phá bộ sưu tập quần áo được tuyển chọn kỹ lưỡng tại <strong>GNOD STORE</strong> — phom dáng chuẩn streetwear hiện đại, chất liệu cao cấp tôn bật cá tính riêng.
         </p>
-        <div class="hero-cta" data-s style="--d:740">
-          <a href="#catalog" class="btn btn-primary btn-lg">
-            <span>Khám phá ngay</span>
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
-              <path d="M5 12h14"></path>
-              <path d="m12 5 7 7-7 7"></path>
-            </svg>
-          </a>
+        <div class="hero-cta" data-s style="--d:640">
+          <a href="#new-arrivals" class="btn btn-primary btn-lg shopco-cta">Mua sắm ngay</a>
           <button type="button" class="btn btn-outline btn-lg" id="heroLoginBtn">Đăng nhập thành viên</button>
         </div>
-        <div class="hero-stats" data-s style="--d:860">
-          <div>
-            <strong>100%</strong>
-            <span>Cotton tuyển chọn</span>
+        <div class="shopco-stats" data-s style="--d:760">
+          <div class="shopco-stat">
+            <strong>200+</strong>
+            <span>Mẫu thiết kế tuyển chọn</span>
           </div>
-          <div>
-            <strong>7 ngày</strong>
-            <span>Đổi size miễn phí</span>
+          <div class="shopco-stat-div" aria-hidden="true"></div>
+          <div class="shopco-stat">
+            <strong>2.000+</strong>
+            <span>Sản phẩm chất lượng cao</span>
           </div>
-          <div>
-            <strong>2–5s</strong>
-            <span>VietQR tự động</span>
+          <div class="shopco-stat-div" aria-hidden="true"></div>
+          <div class="shopco-stat">
+            <strong>30.000+</strong>
+            <span>Khách hàng hài lòng</span>
           </div>
         </div>
       </div>
-      <div class="hero-visual">
-        <div class="hero-card u216-card-reveal" id="heroFeaturedCard" data-s style="--d:380" role="button" tabindex="0" aria-label="Xem sản phẩm nổi bật Áo Thun Basic 250GSM">
+
+      <div class="hero-visual shopco-hero-visual">
+        <!-- Iconic Shop.co Sparkle Stars -->
+        <svg class="sparkle sparkle-lg" viewBox="0 0 104 104" aria-hidden="true">
+          <path d="M52 0C53.7 28.1 75.9 50.3 104 52C75.9 53.7 53.7 75.9 52 104C50.3 75.9 28.1 53.7 0 52C28.1 50.3 50.3 28.1 52 0Z" fill="currentColor"/>
+        </svg>
+        <svg class="sparkle sparkle-sm" viewBox="0 0 56 56" aria-hidden="true">
+          <path d="M28 0C29 15.1 40.9 27 56 28C40.9 29 29 40.9 28 56C27 40.9 15.1 29 0 28C15.1 27 27 15.1 28 0Z" fill="currentColor"/>
+        </svg>
+
+        <div class="hero-card u216-card-reveal" id="heroFeaturedCard" data-s style="--d:340" role="button" tabindex="0" aria-label="Xem sản phẩm nổi bật Áo Thun Basic 250GSM">
           <img
-            src="https://images.unsplash.com/photo-1489987707025-afc232f7ea0f?auto=format&fit=crop&w=900&q=80"
-            alt="Bộ sưu tập quần áo tối giản DINH STORE"
+            src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=900&q=80"
+            alt="Thời trang streetwear GNOD STORE"
             loading="eager"
           />
           <div class="hero-card-tag">
@@ -177,58 +181,58 @@
     </div>
   </section>
 
-  <!-- Trust / Benefits Strip -->
-  <section class="benefits-strip reveal" aria-label="Cam kết cửa hàng">
-    <div class="container benefits-grid">
-      <div class="benefit-item">
-        <span class="benefit-icon" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-            <path d="M5 18H3c-.6 0-1-.4-1-1V7c0-.6.4-1 1-1h10c.6 0 1 .4 1 1v11"></path>
-            <path d="M14 9h4l4 4v4c0 .6-.4 1-1 1h-2"></path>
-            <circle cx="7" cy="18" r="2"></circle>
-            <circle cx="17" cy="18" r="2"></circle>
-          </svg>
-        </span>
-        <div>
-          <strong>Giao hàng toàn quốc</strong>
-          <span>Nhanh chóng 2–4 ngày</span>
-        </div>
-      </div>
-      <div class="benefit-item">
-        <span class="benefit-icon" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
-            <path d="M3 3v5h5"></path>
-          </svg>
-        </span>
-        <div>
-          <strong>Đổi trả trong 7 ngày</strong>
-          <span>Hỗ trợ đổi size tận nơi</span>
-        </div>
-      </div>
-      <div class="benefit-item">
-        <span class="benefit-icon" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-            <rect width="20" height="14" x="2" y="5" rx="2"></rect>
-            <line x1="2" x2="22" y1="10" y2="10"></line>
-          </svg>
-        </span>
-        <div>
-          <strong>VietQR tự động 24/7</strong>
-          <span>Xác nhận tức thì 2–5 giây</span>
-        </div>
-      </div>
-      <div class="benefit-item">
-        <span class="benefit-icon" aria-hidden="true">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"></path>
-            <path d="m9 12 2 2 4-4"></path>
-          </svg>
-        </span>
-        <div>
-          <strong>Chất liệu cao cấp</strong>
-          <span>Kiểm hàng trước khi nhận</span>
-        </div>
+  <!-- Shop.co Brands Strip -->
+  <section class="brands-strip" aria-label="Thương hiệu nổi bật">
+    <div class="container brands-inner">
+      <span class="brand-word brand-versace">VERSACE</span>
+      <span class="brand-word brand-zara">ZARA</span>
+      <span class="brand-word brand-gucci">GUCCI</span>
+      <span class="brand-word brand-prada">PRADA</span>
+      <span class="brand-word brand-ck">Calvin Klein</span>
+    </div>
+  </section>
+
+  <!-- Shop.co Section 1: NEW ARRIVALS -->
+  <section class="shopco-showcase container reveal" id="new-arrivals">
+    <h2 class="shopco-heading">HÀNG MỚI VỀ</h2>
+    <div class="product-grid" id="newArrivalsGrid"></div>
+    <div class="shopco-view-all">
+      <a href="#catalog" class="btn btn-outline shopco-pill-btn" id="viewAllNewBtn">Xem tất cả</a>
+    </div>
+  </section>
+
+  <div class="container"><hr class="shopco-divider" /></div>
+
+  <!-- Shop.co Section 2: TOP SELLING -->
+  <section class="shopco-showcase container reveal" id="top-selling">
+    <h2 class="shopco-heading">BÁN CHẠY NHẤT</h2>
+    <div class="product-grid" id="topSellingGrid"></div>
+    <div class="shopco-view-all">
+      <a href="#catalog" class="btn btn-outline shopco-pill-btn" id="viewAllTopBtn">Xem tất cả</a>
+    </div>
+  </section>
+
+  <!-- Shop.co Section 3: BROWSE BY DRESS STYLE (Bento Grid) -->
+  <section class="container dress-style-section reveal" id="dress-style">
+    <div class="dress-style-box">
+      <h2 class="shopco-heading">CHỌN THEO PHONG CÁCH</h2>
+      <div class="dress-bento">
+        <button type="button" class="dress-card dress-sm" data-style-cat="ao-thun">
+          <img src="https://images.unsplash.com/photo-1523381210434-271e8be1f52b?auto=format&fit=crop&w=800&q=80" alt="Phong cách Thường ngày" loading="lazy" />
+          <span>Thường ngày</span>
+        </button>
+        <button type="button" class="dress-card dress-lg" data-style-cat="so-mi">
+          <img src="https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=900&q=80" alt="Phong cách Công sở" loading="lazy" />
+          <span>Công sở</span>
+        </button>
+        <button type="button" class="dress-card dress-lg" data-style-cat="ao-khoac">
+          <img src="https://images.unsplash.com/photo-1539109136881-3be0616acf4b?auto=format&fit=crop&w=900&q=80" alt="Phong cách Dạo phố & Tiệc" loading="lazy" />
+          <span>Dạo phố &amp; Tiệc</span>
+        </button>
+        <button type="button" class="dress-card dress-sm" data-style-cat="quan">
+          <img src="https://images.unsplash.com/photo-1517836357463-d25dfeac3438?auto=format&fit=crop&w=800&q=80" alt="Phong cách Năng động" loading="lazy" />
+          <span>Năng động</span>
+        </button>
       </div>
     </div>
   </section>
@@ -317,6 +321,39 @@
     </div>
   </main>
 
+  <!-- Shop.co Section 4: OUR HAPPY CUSTOMERS -->
+  <section class="reviews-section container reveal" id="reviews">
+    <div class="reviews-head">
+      <h2 class="shopco-heading shopco-heading-left">KHÁCH HÀNG HÀI LÒNG</h2>
+      <div class="reviews-nav">
+        <button type="button" class="reviews-arrow" id="revPrevBtn" aria-label="Xem đánh giá trước">←</button>
+        <button type="button" class="reviews-arrow" id="revNextBtn" aria-label="Xem đánh giá tiếp">→</button>
+      </div>
+    </div>
+    <div class="reviews-track" id="reviewsTrack">
+      <article class="review-card">
+        <div class="review-stars" aria-label="5 trên 5 sao">★★★★★</div>
+        <div class="review-author"><strong>Minh Anh N.</strong><span class="verified-dot" title="Đã mua hàng">✓</span></div>
+        <p>"Chất vải áo thun 250GSM dày dặn và đứng phom cực kỳ. Quét mã VietQR xong 3 giây là web tự xác nhận luôn, rất chuyên nghiệp!"</p>
+      </article>
+      <article class="review-card">
+        <div class="review-stars" aria-label="5 trên 5 sao">★★★★★</div>
+        <div class="review-author"><strong>Quốc Bảo T.</strong><span class="verified-dot" title="Đã mua hàng">✓</span></div>
+        <p>"Sơ mi Oxford mặc đi làm hay khoác ngoài đều đẹp, ít nhăn. Giao hàng nội thành nhanh, đóng gói chỉn chu."</p>
+      </article>
+      <article class="review-card">
+        <div class="review-stars" aria-label="5 trên 5 sao">★★★★★</div>
+        <div class="review-author"><strong>Thu Hà L.</strong><span class="verified-dot" title="Đã mua hàng">✓</span></div>
+        <p>"Mua thử quần tây xếp ly với áo hoodie cho bạn trai, phom chuẩn không cần sửa. Áp mã giảm giá xong giá quá hời."</p>
+      </article>
+      <article class="review-card">
+        <div class="review-stars" aria-label="5 trên 5 sao">★★★★★</div>
+        <div class="review-author"><strong>Hoàng Nam P.</strong><span class="verified-dot" title="Đã mua hàng">✓</span></div>
+        <p>"Thích nhất là shop có chế độ đổi size 7 ngày nhanh gọn. Mình đặt nhầm size L sang XL được hỗ trợ trong ngày."</p>
+      </article>
+    </div>
+  </section>
+
   <!-- Contact Section (Lucian #428 Envelope Fold & Fly) -->
   <section class="contact-section reveal" id="contact">
     <div class="container contact-inner">
@@ -390,16 +427,32 @@
     </div>
   </section>
 
+  <!-- Shop.co Floating Newsletter + Footer -->
+  <div class="shopco-newsletter-wrap container reveal">
+    <div class="shopco-newsletter">
+      <h2>CẬP NHẬT NHANH CÁC<br />ƯU ĐÃI MỚI NHẤT</h2>
+      <form class="shopco-nl-form" id="newsletterForm">
+        <div class="shopco-nl-input">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+            <rect width="20" height="16" x="2" y="4" rx="2"></rect>
+            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+          </svg>
+          <input type="email" id="newsletterEmail" required placeholder="Nhập địa chỉ email của bạn..." />
+        </div>
+        <button type="submit" class="shopco-nl-btn">Đăng ký nhận ưu đãi</button>
+      </form>
+    </div>
+  </div>
+
   <!-- Footer -->
-  <footer class="footer">
+  <footer class="footer shopco-footer">
     <div class="container footer-inner">
       <div>
         <div class="logo footer-logo">
-          <span class="logo-mark">D</span>
-          <span class="logo-text">DINH STORE</span>
+          <span class="logo-text shopco-wordmark">GNOD STORE</span>
         </div>
         <p class="footer-desc">
-          Shop quần áo tối giản trực tuyến tại <strong>dongphucdinh.name.vn</strong>. Đơn giản, tinh tế và dễ mặc mỗi ngày.
+          Thời trang tối giản &amp; streetwear hiện đại tại <strong>dongphucdinh.name.vn</strong>. Tự tin mặc đẹp mỗi ngày.
         </p>
       </div>
       <div class="footer-col">
@@ -412,8 +465,8 @@
       <div class="footer-col">
         <h4>Hỗ trợ</h4>
         <a href="#catalog">Hướng dẫn chọn size</a>
-        <a href="#catalog">Chính sách đổi trả</a>
-        <a href="#catalog">Giao hàng toàn quốc</a>
+        <a href="#contact">Chính sách đổi trả 7 ngày</a>
+        <a href="#contact">Giao hàng toàn quốc</a>
       </div>
       <div class="footer-col">
         <h4>Liên hệ</h4>
@@ -423,8 +476,14 @@
       </div>
     </div>
     <div class="footer-bottom">
-      <div class="container">
-        <span>© 2026 DINH STORE (dongphucdinh.name.vn). All rights reserved.</span>
+      <div class="container footer-bottom-row">
+        <span>GNOD STORE © 2026 (dongphucdinh.name.vn). All rights reserved.</span>
+        <div class="payment-badges" aria-label="Phương thức thanh toán">
+          <span>VietQR</span>
+          <span>MB Bank</span>
+          <span>MoMo</span>
+          <span>COD</span>
+        </div>
       </div>
     </div>
   </footer>
@@ -885,7 +944,7 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-  <script src="config.js?v=20261215g"></script>
-  <script src="app.js?v=20261215g"></script>
+  <script src="config.js?v=20261230"></script>
+  <script src="app.js?v=20261230"></script>
 </body>
 </html>

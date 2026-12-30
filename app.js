@@ -673,31 +673,16 @@
     "Xanh Indigo": "#283c63",
   };
 
-  function renderProducts() {
-    const grid = $("productGrid");
-    const emptyState = $("emptyState");
-    const list = getFilteredProducts();
+  function renderProductCardHTML(p, idx) {
+    const activeColor = state.selectedColors[p.id] || p.colors[0];
+    const isWished = state.wishlist.includes(p.id);
+    const discountPct =
+      p.oldPrice && p.oldPrice > p.price
+        ? Math.round(((p.oldPrice - p.price) / p.oldPrice) * 100)
+        : 0;
+    const ratingVal = (4.5 + ((idx * 7) % 5) * 0.1).toFixed(1);
 
-    $("catalogTitle").textContent = CATEGORY_LABELS[state.category] || "Sản phẩm";
-    $("catalogCount").textContent = `Hiển thị ${list.length} sản phẩm`;
-
-    if (list.length === 0) {
-      grid.innerHTML = "";
-      emptyState.classList.remove("hidden");
-      return;
-    }
-
-    emptyState.classList.add("hidden");
-    grid.innerHTML = list
-      .map((p, idx) => {
-        const activeColor = state.selectedColors[p.id] || p.colors[0];
-        const isWished = state.wishlist.includes(p.id);
-        const discountPct =
-          p.oldPrice && p.oldPrice > p.price
-            ? Math.round(((p.oldPrice - p.price) / p.oldPrice) * 100)
-            : 0;
-
-        return `
+    return `
       <article class="product-card" data-id="${p.id}" style="animation-delay:${Math.min(idx * 35, 280)}ms;">
         <div class="product-thumb" data-action="detail" data-id="${p.id}">
           <img src="${p.image}" alt="${escapeHTML(p.name)}" loading="lazy" />
@@ -734,10 +719,14 @@
           <h3 class="product-name" data-action="detail" data-id="${p.id}">
             ${escapeHTML(p.name)} <span data-color-label="${p.id}">· ${escapeHTML(activeColor)}</span>
           </h3>
+          <div class="product-rating" aria-label="Đánh giá ${ratingVal} trên 5">
+            <span class="stars" aria-hidden="true">★★★★★</span>
+            <span>${ratingVal}/5</span>
+          </div>
           <div class="product-price-row">
-            ${discountPct > 0 ? `<b class="price-dc">${discountPct}%</b>` : ""}
             <span class="price-current">${formatVND(p.price)}</span>
             ${p.oldPrice ? `<span class="price-old">${formatVND(p.oldPrice)}</span>` : ""}
+            ${discountPct > 0 ? `<span class="price-dc-pill">-${discountPct}%</span>` : ""}
           </div>
 
           <div class="card-action-row">
@@ -776,8 +765,37 @@
         </div>
       </article>
     `;
-      })
-      .join("");
+  }
+
+  function renderShopcoShowcases() {
+    const newGrid = $("newArrivalsGrid");
+    const topGrid = $("topSellingGrid");
+    if (newGrid) {
+      const newItems = PRODUCTS.slice(0, 4);
+      newGrid.innerHTML = newItems.map((p, idx) => renderProductCardHTML(p, idx)).join("");
+    }
+    if (topGrid) {
+      const topItems = [PRODUCTS[3], PRODUCTS[6], PRODUCTS[9], PRODUCTS[11]].filter(Boolean);
+      topGrid.innerHTML = topItems.map((p, idx) => renderProductCardHTML(p, idx)).join("");
+    }
+  }
+
+  function renderProducts() {
+    const grid = $("productGrid");
+    const emptyState = $("emptyState");
+    const list = getFilteredProducts();
+
+    $("catalogTitle").textContent = CATEGORY_LABELS[state.category] || "Sản phẩm";
+    $("catalogCount").textContent = `Hiển thị ${list.length} sản phẩm`;
+
+    if (list.length === 0) {
+      grid.innerHTML = "";
+      emptyState.classList.remove("hidden");
+      return;
+    }
+
+    emptyState.classList.add("hidden");
+    grid.innerHTML = list.map((p, idx) => renderProductCardHTML(p, idx)).join("");
   }
 
   // ====== CART LOGIC ======
@@ -1524,8 +1542,8 @@
       });
     }
 
-    // Product grid delegation
-    $("productGrid").addEventListener("click", (e) => {
+    // Product grid delegation (applies to Main Catalog, New Arrivals, and Top Selling)
+    const handleProductGridClick = (e) => {
       const target = e.target.closest("[data-action]");
       if (!target) return;
       const id = target.dataset.id;
@@ -1590,6 +1608,36 @@
           }, 1350);
         }
       }
+    };
+
+    [$("productGrid"), $("newArrivalsGrid"), $("topSellingGrid")].forEach((grid) => {
+      if (grid) grid.addEventListener("click", handleProductGridClick);
+    });
+
+    // Dress Style Bento cards -> filter catalog
+    document.querySelectorAll("[data-style-cat]").forEach((card) => {
+      card.addEventListener("click", () => {
+        setCategory(card.dataset.styleCat);
+        $("catalog").scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    });
+
+    // Reviews carousel arrows
+    const reviewsTrack = $("reviewsTrack");
+    $("revPrevBtn")?.addEventListener("click", () => {
+      reviewsTrack?.scrollBy({ left: -320, behavior: "smooth" });
+    });
+    $("revNextBtn")?.addEventListener("click", () => {
+      reviewsTrack?.scrollBy({ left: 320, behavior: "smooth" });
+    });
+
+    // Shop.co Newsletter Form
+    $("newsletterForm")?.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const email = $("newsletterEmail")?.value.trim();
+      if (!email) return;
+      $("newsletterForm").reset();
+      showToast(`Đã đăng ký nhận ưu đãi với ${email}!`);
     });
 
     // Product modal options & add
@@ -2314,8 +2362,9 @@
     if (!hero || !titleEl) return;
 
     const lines = [
-      { words: ["Thời", "trang", "tối", "giản,"], italic: false },
-      { words: ["mặc", "đẹp", "mỗi", "ngày."], italic: true },
+      { words: ["TÌM", "TRANG", "PHỤC"], italic: false },
+      { words: ["HỢP", "PHONG", "CÁCH"], italic: false },
+      { words: ["CỦA", "BẠN"], italic: false },
     ];
     titleEl.innerHTML = "";
     let delay = 200;
@@ -2542,6 +2591,7 @@
     loadCart();
     loadWishlist();
     renderAuthArea();
+    renderShopcoShowcases();
     renderProducts();
     renderCart();
     bindEvents();
